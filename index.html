@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Headlight runtime monitor</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--ink:#e8edf2;--mut:#8b98a5;--on:#ffd23f;--off:#ff5c5c;--card:#161c24}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:28px;margin:0 0 4px}
+.card{background:var(--card);border-radius:14px;padding:16px}
+#wrap{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3}
+video{width:100%;height:100%;object-fit:cover;display:block}
+#roi{position:absolute;border:3px solid var(--on);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:0;padding:0 14px}
+button{background:#2a3441;color:var(--ink);cursor:pointer}
+button.go{background:var(--on);color:#111;font-weight:600}
+button.stop{background:var(--off);color:#111;font-weight:600}
+button:disabled{opacity:.4}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+label{color:var(--mut);font-size:14px}
+#status{font-size:22px;font-weight:600}
+.big{font-size:44px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:14px}
+#log{max-height:340px;overflow:auto;font-size:14px;font-variant-numeric:tabular-nums}
+#log div{display:flex;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid #222b36}
+#log img{width:48px;height:36px;border-radius:4px;object-fit:cover}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+#result{display:none;background:#2b1d1d;border:2px solid var(--off)}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <h1>Headlight runtime monitor</h1>
+  <p class="mut">Point the headlight at the camera, tap the light in the preview to aim the target circle, then press Start.</p>
+  <div id="wrap"><video id="v" playsinline muted autoplay></video><div id="roi"></div></div>
+  <div class="row">
+    <select id="cam"><option value="user">Front camera</option><option value="environment">Back camera</option></select>
+    <button id="camBtn">Turn on camera</button>
+  </div>
+  <div class="row">
+    <label for="iv">Check every</label>
+    <select id="iv"><option value="1">1 min</option><option value="5">5 min</option><option value="15" selected>15 min</option></select>
+    <label for="th">"Off" below</label>
+    <select id="th"><option value="0.3">30%</option><option value="0.5" selected>50%</option><option value="0.7">70%</option></select>
+    <label>of starting brightness</label>
+  </div>
+  <div class="row">
+    <button id="start" class="go" disabled>Start test</button>
+    <button id="stop" class="stop" disabled>Stop</button>
+    <button id="reset">Clear log</button>
+  </div>
+  <p class="mut">Live brightness in target: <b id="live">–</b></p>
+</section>
+
+<section style="display:grid;gap:16px;align-content:start">
+  <div class="card" id="result"></div>
+  <div class="card">
+    <div id="status">Not started</div>
+    <div class="big" id="elapsed">0:00</div>
+    <div class="mut" id="meta">Headlight on for (as of last check)</div>
+  </div>
+  <div class="card">
+    <b>Check log</b>
+    <div id="log"></div>
+    <div class="row"><button id="copy">Copy log</button><span class="mut" id="copied"></span></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const v=$('v'),roi=$('roi'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+let stream=null,timer=null,liveT=null,wake=null,aim={x:.5,y:.5};
+const KEY='hlmon1';
+let S=load()||{log:[],start:null,base:null,running:false,offAt:null,lastOn:null};
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const fmt=ms=>{const m=Math.floor(ms/60000),h=Math.floor(m/60);return h+':'+String(m%60).padStart(2,'0')};
+const clock=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+
+function placeRoi(){const r=$('wrap').getBoundingClientRect(),d=Math.min(r.width,r.height)*.18;
+  Object.assign(roi.style,{left:aim.x*100+'%',top:aim.y*100+'%',width:d+'px',height:d+'px'})}
+$('wrap').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();
+  aim={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};placeRoi()});
+addEventListener('resize',placeRoi);placeRoi();
+
+// Average brightness of the target circle (accounts for object-fit:cover cropping)
+function sample(thumb){
+  const vw=v.videoWidth,vh=v.videoHeight;if(!vw)return null;
+  const r=$('wrap').getBoundingClientRect(),sc=Math.max(r.width/vw,r.height/vh);
+  const ox=(vw*sc-r.width)/2,oy=(vh*sc-r.height)/2;
+  const cxp=(aim.x*r.width+ox)/sc,cyp=(aim.y*r.height+oy)/sc,rad=Math.min(r.width,r.height)*.09/sc;
+  cv.width=vw;cv.height=vh;cx.drawImage(v,0,0);
+  const x0=Math.max(0,cxp-rad|0),y0=Math.max(0,cyp-rad|0),w=Math.min(vw-x0,2*rad|0),h=Math.min(vh-y0,2*rad|0);
+  const d=cx.getImageData(x0,y0,w,h).data;let s=0;
+  for(let i=0;i<d.length;i+=4)s+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+  const lum=s/(d.length/4);
+  let img=null;if(thumb){const t=document.createElement('canvas');t.width=96;t.height=72;t.getContext('2d').drawImage(v,0,0,96,72);img=t.toDataURL('image/jpeg',.5)}
+  return {lum,img};
+}
+
+async function camOn(){
+  try{
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:$('cam').value,width:640,height:480},audio:false});
+    v.srcObject=stream;await v.play();
+    $('start').disabled=S.running;$('camBtn').textContent='Restart camera';
+    clearInterval(liveT);liveT=setInterval(()=>{const r=sample(false);if(r)$('live').textContent=r.lum.toFixed(0)+' / 255'},1000);
+    if(S.running)schedule();
+  }catch(e){$('status').textContent='Camera blocked: '+e.message+'. Open this page over https:// in Safari and allow camera access.'}
+}
+$('camBtn').onclick=camOn;
+
+async function keepAwake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.running)keepAwake()});
+
+function check(){
+  const r=sample(true);if(!r)return;
+  const now=Date.now(),ratio=r.lum/S.base,on=ratio>=+$('th').value;
+  S.log.push({t:now,lum:Math.round(r.lum),pct:Math.round(ratio*100),on,img:r.img});
+  if(on)S.lastOn=now;
+  // Two consecutive "off" readings confirm it, so a passing shadow does not end the test
+  const n=S.log.length;
+  if(!on&&n>1&&!S.log[n-2].on&&!S.offAt){S.offAt=S.log[n-2].t;finish()}
+  save();render();
+}
+function schedule(){clearInterval(timer);timer=setInterval(check,+$('iv').value*60000)}
+
+$('start').onclick=()=>{
+  const r=sample(true);if(!r)return;
+  if(r.lum<40){$('status').textContent='Target looks dark. Tap the headlight in the preview first.';return}
+  S={log:[{t:Date.now(),lum:Math.round(r.lum),pct:100,on:true,img:r.img}],start:Date.now(),base:r.lum,running:true,offAt:null,lastOn:Date.now()};
+  save();schedule();keepAwake();render();
+};
+$('stop').onclick=()=>{S.running=false;clearInterval(timer);save();render()};
+$('reset').onclick=()=>{if(S.running)return;S={log:[],start:null,base:null,running:false,offAt:null,lastOn:null};save();render()};
+function finish(){S.running=false;clearInterval(timer);try{wake&&wake.release()}catch(e){}}
+
+function render(){
+  $('start').disabled=S.running||!stream;$('stop').disabled=!S.running;$('reset').disabled=S.running;
+  $('iv').disabled=$('th').disabled=S.running;
+  if(!S.start){$('status').textContent='Not started';$('elapsed').textContent='0:00';$('log').innerHTML='';$('result').style.display='none';return}
+  const last=S.log[S.log.length-1];
+  $('status').textContent=S.offAt?'Light went out':S.running?(last.on?'Light ON, monitoring':'Light looks dim, confirming…'):'Stopped';
+  $('status').style.color=S.offAt?'var(--off)':'var(--on)';
+  $('elapsed').textContent=fmt((S.lastOn||S.start)-S.start);
+  $('meta').textContent='Started '+clock(S.start)+' · starting brightness '+Math.round(S.base)+' · '+S.log.length+' checks';
+  if(S.offAt){
+    const lo=S.lastOn-S.start,hi=S.offAt-S.start;
+    $('result').style.display='block';
+    $('result').innerHTML='<b>Runtime on this setting: between '+fmt(lo)+' and '+fmt(hi)+'</b><div class="mut">Last seen on at '+clock(S.lastOn)+', first seen off at '+clock(S.offAt)+'.</div>';
+  }else $('result').style.display='none';
+  $('log').innerHTML=S.log.slice().reverse().map(e=>
+    '<div><span class="dot" style="background:'+(e.on?'var(--on)':'var(--off)')+'"></span>'+
+    (e.img?'<img src="'+e.img+'" alt="">':'')+
+    '<span>'+clock(e.t)+'</span><span>+'+fmt(e.t-S.start)+'</span><span class="mut">'+e.pct+'%</span></div>').join('');
+}
+$('copy').onclick=async()=>{
+  const txt='time,elapsed,brightness,pct_of_start,on\n'+S.log.map(e=>[new Date(e.t).toLocaleString(),fmt(e.t-S.start),e.lum,e.pct,e.on].join(',')).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied'}catch(e){$('copied').textContent='Copy not allowed here'}
+};
+render();
+if(S.running){$('status').textContent='Test in progress. Tap "Turn on camera" to resume.'}
+}
+</script>
+</body>
+</html>
