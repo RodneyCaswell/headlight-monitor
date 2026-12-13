@@ -3,68 +3,103 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LightLast: measure how long a light lasts</title>
-<meta name="description" content="A free camera-based light monitor that runs in your browser. Time how long a bike headlight or taillight lasts, or log room light and daylight over a day. Nothing leaves your device.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<title>How Long Will My Light Last?</title>
+<meta name="description" content="Test how long your bike headlight, taillight or flashlight really lasts. Point your phone, tablet or laptop camera at the light and walk away. Free, no sign-up, and your readings stay on your device.">
+<link rel="preload" href="barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:dark;--bg:#0a2540;--deep:#071b30;--card:#0f3050;--ink:#f4f8fb;--mut:#a9c2d6;--sky:#8fd3ff;--on:#ffd23f;--off:#ff5c8a;--line:#1d4568}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(barlow-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(barlow-condensed-latin-800-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#0c0e13;--band:#141821;--card:#161b25;--line:#2a3040;--ink:#eef0f4;--mut:#c9cdd6;--dim:#9aa1ae;--on:#ffe27a;--off:#ff5c8a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",-apple-system,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.08;margin:0}
-a{color:var(--sky)}
-.wrap{max-width:1240px;margin:auto;padding:0 20px}
-section{padding:56px 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--on)}a:hover{color:#fff}
+h1,h2,h3{margin:0;line-height:1.05}
+.c{font-family:"Barlow Condensed",Barlow,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+h2.sec{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(32px,5vw,44px);text-transform:uppercase;margin-bottom:24px}
+.grid{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.tile h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;color:var(--on)}
+.tile p{margin:6px 0 0;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{padding:40px 0 8px}
-header h1{font-size:clamp(36px,6vw,56px);font-weight:300;letter-spacing:-.01em}
-header h1 b{font-weight:700;color:var(--on)}
-header p{font-size:19px;color:var(--mut);max-width:60ch;margin:12px 0 0}
-.priv{display:inline-flex;gap:10px;align-items:center;margin-top:18px;background:var(--deep);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px}
-.priv i{width:10px;height:10px;border-radius:50%;background:#5be3a1;flex:none}
+.hero{position:relative;overflow:hidden}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 68%}
+.hero .scrim{position:absolute;inset:0;background:rgba(12,14,19,.55)}
+.top{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding-top:22px;font-size:15px}
+.top b{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;letter-spacing:.02em}
+.top nav{display:flex;gap:22px}
+.hero .inner{position:relative;padding-top:clamp(56px,9vw,96px);padding-bottom:clamp(110px,16vw,200px)}
+.hero h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(56px,9vw,96px);line-height:.92;text-transform:uppercase;max-width:7.2em}
+.tag{margin:18px 0 0;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(28px,4vw,40px);line-height:1.1;color:var(--on)}
+.lede{margin:24px 0 0;font-size:clamp(18px,2vw,21px);line-height:1.45;max-width:27em;color:var(--mut)}
+.cta{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:54px;padding:0 30px;background:var(--on);color:var(--bg);font-weight:700;font-size:18px;text-decoration:none;border-radius:4px}
+.btn:hover{color:var(--bg);background:#fff}
+.cta span{font-size:15px;color:var(--mut)}
 </style>
-<header class="wrap">
-  <h1><b>LightLast</b> measures how long a light lasts.</h1>
-  <p>Point your phone or tablet camera at a light. LightLast checks it on a schedule, tells you when it went out, and logs brightness so you can download the readings.</p>
-  <div class="priv"><i></i>Everything runs on your device. Camera images and readings are never uploaded or stored on our servers.</div>
+<header class="hero">
+  <img class="bg" src="night-road.jpg" srcset="night-road-900.jpg 900w, night-road.jpg 1600w" sizes="100vw" alt="A rider's view over the handlebars at night, headlight beam on a wet street">
+  <div class="scrim"></div>
+  <div class="wrap top"><b>howlongwillmylightlast.com</b><nav><a href="#test">Test</a><a href="#uses">Uses</a><a href="#privacy">Privacy</a></nav></div>
+  <div class="wrap inner">
+    <h1>How long will my light last?</h1>
+    <p class="tag">Don't get caught in the dark.</p>
+    <p class="lede">Test YOUR light for peace of mind. Manufacturer's overestimate. Batteries degrade. Wondering how many commutes you'll get? Use your device with a web connection and a camera.</p>
+    <div class="cta"><a class="btn" href="#test">Start the test</a><span>Free. No sign-up. Your readings stay on your device.</span></div>
+  </div>
 </header>
 
 <style>
-#app{padding-top:28px}
-.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);border-radius:16px;padding:18px}
-#wrap{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3;cursor:crosshair}
+.strip{background:var(--on);color:var(--bg)}
+.strip .grid{padding-block:30px;gap:24px}
+.strip b{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:56px;line-height:1}
+.strip span{font-weight:500}
+</style>
+<section class="strip"><div class="wrap grid">
+  <div><b>6:15</b><span>a 200-lumen low beam, sample run</span></div>
+  <div><b>4 sec</b><span>of watching per check, so blinkers count</span></div>
+  <div><b>0 bytes</b><span>of camera images or readings sent anywhere</span></div>
+</div></section>
+
+<style>
+#test{padding-block:64px 40px;scroll-margin-top:8px}
+.app{display:grid;gap:20px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+#wrap{position:relative;border-radius:6px;overflow:hidden;background:#000;aspect-ratio:4/3;cursor:crosshair}
 video{width:100%;height:100%;object-fit:cover;display:block}
 #roi{position:absolute;border:3px solid var(--on);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #0008}
-#hint{position:absolute;inset:auto 0 0 0;padding:10px 12px;font-size:14px;background:linear-gradient(transparent,#000c)}
-button,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:0;padding:0 14px;color:var(--ink);background:#1d4568}
-button{cursor:pointer;font-weight:600}
-button:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-button.go{background:var(--on);color:#111}
-button.stop{background:var(--off);color:#111}
+#hint{position:absolute;inset:auto 0 0 0;padding:10px 12px;font-size:14px;background:rgba(0,0,0,.65)}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:4px;border:1px solid var(--line);padding:0 14px;color:var(--ink);background:#1f2532}
+button{cursor:pointer;font-weight:700}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+button.go{background:var(--on);color:var(--bg);border-color:var(--on)}
+button.stop{background:var(--off);color:var(--bg);border-color:var(--off)}
 button:disabled,select:disabled{opacity:.45;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.field{display:grid;gap:4px;font-size:13px;color:var(--mut)}
-#status{font-size:22px;font-weight:700}
-.big{font-size:52px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;margin:6px 0}
-.mut{color:var(--mut);font-size:14px}
-#result{display:none;border:2px solid var(--off);background:#3a1630}
+.field{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+#status{font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:700;color:var(--on)}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:6px 0}
+.mut{color:var(--dim);font-size:14px}
+#result{display:none;border:2px solid var(--off);background:#2a1420}
 #result b{font-size:20px}
 #chart{width:100%;height:160px;display:block;margin-top:8px}
 #log{max-height:320px;overflow:auto;font-size:14px;font-variant-numeric:tabular-nums;margin-top:8px}
 #log div{display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
-#log img{width:48px;height:36px;border-radius:4px;object-fit:cover;flex:none}
+#log img{width:48px;height:36px;border-radius:3px;object-fit:cover;flex:none}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
-#mode-note{font-size:14px;color:var(--mut);margin:8px 0 0}
+#mode-note{font-size:14px;color:var(--dim);margin:8px 0 0}
 </style>
-<main id="app" class="wrap">
- <div class="grid">
+<main id="test" class="wrap">
+ <h2 class="sec">Run a test</h2>
+ <div class="app">
   <div>
    <div id="wrap"><video id="v" playsinline muted autoplay></video><div id="roi"></div><div id="hint">Turn on the camera, then tap the light to aim the target circle.</div></div>
    <div class="row">
@@ -84,7 +119,6 @@ button:disabled,select:disabled{opacity:.45;cursor:default}
    </div>
    <p class="mut">Live brightness in target: <b id="live">–</b> · <span id="expo">Exposure: not started</span></p>
   </div>
-
   <div style="display:grid;gap:16px;align-content:start">
    <div class="card" id="result"></div>
    <div class="card">
@@ -103,60 +137,68 @@ button:disabled,select:disabled{opacity:.45;cursor:default}
 </main>
 
 <style>
-.uses{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:24px}
-.use{background:var(--deep);border-radius:14px;padding:18px;border-top:4px solid var(--sky)}
-.use h3{font-size:19px;margin-bottom:6px}
+.ico{width:36px;height:36px;fill:none;stroke:var(--on);stroke-width:1.8}
+.use h3{margin:10px 0 6px;font-size:19px}
 .use p{margin:0;color:var(--mut)}
-h2{font-size:clamp(28px,4vw,40px);font-weight:300}
+.steps{border:1px solid var(--line);border-radius:6px;padding:28px}
+.steps h3{font-size:26px}
+section.pad{padding-block:40px 24px}
 </style>
-<section class="wrap">
-  <h2>What people use it for</h2>
-  <div class="uses">
-    <div class="use"><h3>Bike headlights</h3><p>Run a Runtime test on each setting and learn the real burn time, not the box number.</p></div>
-    <div class="use"><h3>Taillights and flashers</h3><p>Flashing modes work too. Each check watches the light for four seconds and counts it as on if it flashes at any point.</p></div>
-    <div class="use"><h3>Flashlights and lanterns</h3><p>Compare batteries or modes side by side before a trip.</p></div>
-    <div class="use"><h3>Room light through the day</h3><p>Leave a Brightness log running to see when a room gets its best light.</p></div>
-    <div class="use"><h3>Solar panel spots</h3><p>Log a candidate spot from sunrise to sunset, then repeat at another spot and compare the curves.</p></div>
-  </div>
+<section id="uses" class="wrap pad">
+ <h2 class="sec">Put it on anything that glows</h2>
+ <div class="grid">
+  <div class="use"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9H8M15 9l1-3h2"/></svg><h3>Headlights</h3><p>The real number for every setting, not the one on the box.</p></div>
+  <div class="use"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="3"/><path d="M12 8v2M12 14v2M3 12h2M19 12h2"/></svg><h3>Taillights</h3><p>Flash and pulse modes work. Each check watches for a full blink.</p></div>
+  <div class="use"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6v5l-1 2v11h-4V10L9 8z"/><path d="M12 13v3"/></svg><h3>Flashlights</h3><p>Compare batteries and modes before a trip.</p></div>
+  <div class="use"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><h3>Daylight and solar</h3><p>Log a window or a panel spot from sunrise to sunset.</p></div>
+ </div>
+</section>
+
+<section class="wrap pad">
+ <div class="steps grid">
+  <div class="tile"><h3>Prop it up</h3><p>Phone or tablet facing the light, plugged in, screen set to stay on.</p></div>
+  <div class="tile"><h3>Tap the light</h3><p>A circle marks what the camera watches.</p></div>
+  <div class="tile"><h3>Go to bed</h3><p>In the morning, read the runtime and download the CSV.</p></div>
+ </div>
+</section>
+
+<section id="needs" class="wrap pad">
+ <h2 class="sec">What you need</h2>
+ <div class="grid">
+  <div class="tile"><h3>Any device with a camera</h3><p>A phone, tablet or laptop with a current browser: Safari, Chrome, Edge or Firefox. Desktops work with a webcam.</p></div>
+  <div class="tile"><h3>A connection to start</h3><p>You need the internet only to open the page. The checks then run on your device, so a test keeps going through a Wi-Fi dropout.</p></div>
+  <div class="tile"><h3>Camera permission</h3><p>Tap Allow when your browser asks to use the camera.</p></div>
+  <div class="tile"><h3>A screen that stays on</h3><p>On a phone or tablet, set Auto-Lock to Never. On a laptop, keep the lid open and sleep turned off.</p></div>
+  <div class="tile"><h3>Laptop tip</h3><p>The webcam faces you, so point the light at the screen.</p></div>
+ </div>
+</section>
+
+<section class="wrap pad" style="padding-block-end:64px">
+ <h2 class="sec">Good to know</h2>
+ <div class="grid">
+  <div class="tile"><h3>Motion-sensing lights</h3><p>Many newer lights switch off when they sit still. Turn that feature off in the light's app or settings before a test.</p></div>
+  <div class="tile"><h3>When a test ends</h3><p>After three checks in a row below your "off" level. The runtime shown is the window between the last check with the light on and the first with it off.</p></div>
+  <div class="tile"><h3>About the numbers</h3><p>Brightness runs from 0 to 100 and compares a light with itself over time. It is a relative reading, not lux or lumens.</p></div>
+  <div class="tile"><h3>Daylight logs</h3><p>Phone cameras adjust exposure on their own, so slow changes like daylight read flatter than they are. Compare runs made on the same device in the same spot.</p></div>
+ </div>
 </section>
 
 <style>
-.two{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
-.two ol,.two ul{padding-left:20px;margin:14px 0 0}
-.two li{margin-bottom:8px}
-#privacy{background:var(--deep)}
+#privacy{background:var(--band)}
+#privacy .wrap{padding-top:48px;padding-bottom:48px;display:flex;flex-wrap:wrap;gap:28px}
+#privacy h2{flex:0 0 auto;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:40px;text-transform:uppercase}
+#privacy p{margin:0;flex:1 1 420px;font-size:17px;line-height:1.6;color:var(--mut)}
+footer{padding:22px 0 32px;font-size:14px;color:var(--dim)}
+footer b{color:var(--ink)}
 </style>
-<section class="wrap two">
-  <div>
-    <h2>Getting a good reading</h2>
-    <ol>
-      <li>Plug the device in and set Auto-Lock to Never. The page also asks the screen to stay awake.</li>
-      <li>Keep this page open in the browser. Switching apps or locking the screen pauses checks.</li>
-      <li>Fix the camera and the light in place. A dim room gives the clearest result.</li>
-      <li>Many newer lights turn themselves off when they sense no motion. Switch that feature off in the light's app or settings before a runtime test.</li>
-      <li>Tap the brightest spot of the light so the target circle sits on it.</li>
-    </ol>
-  </div>
-  <div>
-    <h2>How brightness is measured</h2>
-    <ul>
-      <li>Readings run from 0 to 100 and come from the average pixel brightness inside the target circle. Each check reads every video frame for four seconds and keeps the brightest, so blinking lights are caught.</li>
-      <li>They are relative readings for comparing over time, not lux or lumens.</li>
-      <li>Most phone cameras adjust exposure on their own. LightLast locks exposure where the browser allows it. Where it can't, slow changes such as daylight show up smaller than they really are, so compare runs made on the same device in the same spot.</li>
-      <li>A runtime test ends after three checks in a row below your "off" level, so a passing shadow does not end it. The reported time is the first of those three checks.</li>
-    </ul>
-  </div>
-</section>
-
 <section id="privacy"><div class="wrap">
-  <h2>Your privacy</h2>
-  <p style="max-width:70ch;color:var(--mut);font-size:17px">LightLast is a single web page. The camera feed is analyzed inside your browser and is never sent anywhere. There is no account, no sign-in, no cookies, and no analytics. Your readings are saved only in this browser so a test survives a page reload, and <b>Clear log</b> erases them. Download the CSV to keep a copy.</p>
+ <h2>Stays on your device</h2>
+ <p>Everything happens in your browser. The camera picture and your readings are never sent anywhere, and there is no account and no cookies. Visits to this page are counted with GoatCounter, which uses no cookies and records no personal information such as your IP address. Your readings live in this browser until you clear them. <a href="privacy.html">Read the full privacy policy</a>.</p>
 </div></section>
-
-<style>footer{padding:28px 0 40px;color:var(--mut);font-size:14px}</style>
-<footer class="wrap">LightLast · Free to use · Works in current Safari, Chrome, and Edge on phones, tablets, and laptops with a camera.</footer>
+<footer class="wrap">howlongwillmylightlast.com · Free · <b>Cookie count: 0.</b> <a href="privacy.html">Read the privacy policy</a></footer>
 
 <script>
+
 {
 const $=id=>document.getElementById(id);
 const v=$('v'),roi=$('roi'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
@@ -267,7 +309,7 @@ function csvText(){
 $('csv').onclick=()=>{
   if(!S.rows.length){$('msg').textContent='No readings yet';return}
   const d=new Date(S.start),pad=x=>String(x).padStart(2,'0');
-  const name='lightlast-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'.csv';
+  const name='light-test-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'.csv';
   const url=URL.createObjectURL(new Blob([csvText()],{type:'text/csv'}));
   const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);$('msg').textContent='Saved '+name;
@@ -276,13 +318,13 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(csvText());$
 
 function drawChart(){
   const svg=$('chart'),W=svg.clientWidth||300,H=160,rows=S.rows;
-  if(rows.length<2){svg.innerHTML='<text x="8" y="84" fill="#a9c2d6" font-size="13">The chart fills in as readings arrive.</text>';return}
+  if(rows.length<2){svg.innerHTML='<text x="8" y="84" fill="#9aa1ae" font-size="13">The chart fills in as readings arrive.</text>';return}
   const t0=rows[0].t,t1=rows[rows.length-1].t||t0+1,span=Math.max(1,t1-t0),pad=6;
   const X=t=>pad+(t-t0)/span*(W-2*pad),Y=b=>H-pad-b/100*(H-2*pad);
   const pts=rows.map(e=>X(e.t).toFixed(1)+','+Y(e.b).toFixed(1)).join(' ');
   let thr='';if(S.mode==='runtime'&&S.base){const y=Y(S.base*+$('th').value).toFixed(1);thr='<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#ff5c8a" stroke-dasharray="4 4"/>'}
   svg.setAttribute('viewBox','0 0 '+W+' '+H);
-  svg.innerHTML='<rect width="'+W+'" height="'+H+'" fill="#071b30" rx="8"/>'+thr+'<polyline points="'+pts+'" fill="none" stroke="#ffd23f" stroke-width="2.5" stroke-linejoin="round"/>';
+  svg.innerHTML='<rect width="'+W+'" height="'+H+'" fill="#141821" rx="8"/>'+thr+'<polyline points="'+pts+'" fill="none" stroke="#ffe27a" stroke-width="2.5" stroke-linejoin="round"/>';
 }
 new ResizeObserver(drawChart).observe($('chart'));
 
@@ -309,6 +351,7 @@ if(S.mode){$('mode').value=S.mode;$('mode').onchange()}
 render();
 if(S.running){$('status').textContent='A run is in progress';$('meta').textContent='Turn on the camera to resume checks.'}
 }
+
 </script>
 </body>
 </html>
