@@ -47,7 +47,7 @@ h2.sec{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp
 <header class="hero">
   <img class="bg" src="night-road.jpg" srcset="night-road-900.jpg 900w, night-road.jpg 1600w" sizes="100vw" alt="A rider's view over the handlebars at night, headlight beam on a wet street">
   <div class="scrim"></div>
-  <div class="wrap top"><b>howlongwillmylightlast.com</b><nav><a href="#test">Test</a><a href="#uses">Uses</a><a href="#privacy">Privacy</a></nav></div>
+  <div class="wrap top"><b>howlongwillmylightlast.com</b><nav><a href="#test">Test</a><a href="results.html">Results</a><a href="#uses">Uses</a><a href="#privacy">Privacy</a></nav></div>
   <div class="wrap inner">
     <h1>How long will my light last?</h1>
     <p class="tag">Don't get caught in the dark.</p>
@@ -134,6 +134,92 @@ button:disabled,select:disabled{opacity:.45;cursor:default}
    </div>
   </div>
  </div>
+
+ <style>
+ #share{margin-top:28px}
+ #share h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;text-transform:uppercase}
+ .sgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);margin-top:14px}
+ @media(max-width:860px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+ .fields{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fields label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+ .fields input{font:inherit;font-size:16px;min-height:44px;border-radius:4px;border:1px solid var(--line);padding:0 12px;color:var(--ink);background:#1f2532;width:100%}
+ .fields .wide{grid-column:1/-1}
+ #card{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line);background:#000}
+ </style>
+ <div id="share" class="card">
+  <h3>Share your result</h3>
+  <p class="mut" style="margin:4px 0 0">Add details about your light and the page draws a report card with your graph. Save it or share it wherever you like. It stays on your device until you choose to share it.</p>
+  <div class="sgrid">
+   <div>
+    <div class="fields">
+     <label class="wide">Brand and model<input id="f-name" placeholder="Brand Model" autocomplete="off"></label>
+     <label>Setting<input id="f-set" placeholder="Low, steady" autocomplete="off"></label>
+     <label>Rated lumens<input id="f-lm" inputmode="numeric" placeholder="200" autocomplete="off"></label>
+     <label>Age of light<input id="f-age" placeholder="2 years" autocomplete="off"></label>
+     <label>Price paid<input id="f-price" placeholder="$60" autocomplete="off"></label>
+    </div>
+    <div class="row">
+     <button id="sh-share" class="go">Share</button>
+     <button id="sh-save">Save image</button>
+     <button id="sh-text">Copy text</button>
+    </div>
+    <p class="mut" id="sh-msg"></p>
+   </div>
+   <canvas id="card" width="1200" height="675" aria-label="Your test report card"></canvas>
+  </div>
+ </div>
+ <style>
+ #post{margin-top:20px}
+ #post h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;text-transform:uppercase}
+ #post fieldset{border:1px solid var(--line);border-radius:6px;padding:14px 16px 16px;margin:14px 0 0;min-width:0}
+ #post legend{padding:0 6px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;color:var(--on)}
+ #post .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+ #post select,#post input{width:100%}
+ #post .fields label > select{font:inherit;font-size:16px;min-height:44px}
+ .hide{display:none!important}
+ #rider b{color:var(--on);font-size:20px}
+ #codebox{font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:.06em;color:var(--ink)}
+ </style>
+ <div id="post" class="card">
+  <h3>Post to the rankings</h3>
+  <p class="mut" style="margin:4px 0 0">Add your test to the public results so riders can compare real runtimes by brand and model. Posting sends only your readings and the choices below. <a href="results.html">Browse results</a></p>
+  <p class="mut hide" id="p-offline"></p>
+  <div id="p-form">
+  <fieldset><legend>Your light</legend>
+   <div class="fields">
+    <label>Brand<select id="p-brand"><option value="">Choose a brand</option></select></label>
+    <label id="w-brand-o" class="hide">Brand name<input id="p-brand-o" maxlength="60" autocomplete="off"></label>
+    <label>Model<select id="p-model"><option value="">Choose a model</option></select></label>
+    <label id="w-model-o" class="hide">Model name<input id="p-model-o" maxlength="60" autocomplete="off"></label>
+   </div>
+   <p class="mut hide" id="p-review">New brands and models appear in the rankings after a quick review.</p>
+  </fieldset>
+  <fieldset><legend>How it was set</legend>
+   <div class="fields">
+    <label>Setting by<select id="p-stype"><option value="level">Preset level</option><option value="percent">Percent</option><option value="lumens">Lumens</option></select></label>
+    <label id="w-level">Level<select id="p-level"><option>Eco</option><option>Low</option><option>Medium</option><option>High</option><option>Max</option><option>Boost</option></select></label>
+    <label id="w-num" class="hide"><span id="p-numlab">Percent</span><input id="p-num" inputmode="numeric" autocomplete="off"></label>
+    <label>Beam<select id="p-flash"><option value="0">Steady</option><option value="1">Flashing</option></select></label>
+    <label>Rated lumens<input id="p-rated" inputmode="numeric" placeholder="From the maker" autocomplete="off"></label>
+    <label>Your lumens estimate<input id="p-est" inputmode="numeric" placeholder="Optional" autocomplete="off"></label>
+   </div>
+  </fieldset>
+  <fieldset><legend>Conditions (optional)</legend>
+   <div class="fields">
+    <label>Temperature<select id="p-temp"><option value="">Not given</option><option value="<32">Below 32°F</option><option value="32-50">32 to 50°F</option><option value="50-70">50 to 70°F</option><option value="70-85">70 to 85°F</option><option value=">85">Above 85°F</option></select></label>
+    <label>Where<select id="p-place"><option value="">Not given</option><option value="indoors">Indoors</option><option value="outdoors">Outdoors</option></select></label>
+    <label>Battery age<select id="p-age"><option value="">Not given</option><option value="new">New</option><option value="<1y">Under 1 year</option><option value="1-2y">1 to 2 years</option><option value="2y+">Over 2 years</option></select></label>
+    <label>Price paid ($)<input id="p-price" inputmode="decimal" placeholder="Optional" autocomplete="off"></label>
+   </div>
+  </fieldset>
+  <fieldset><legend>Your rider name</legend>
+   <p id="rider" style="margin:0">You post under a generated name, and this browser remembers it. <button id="p-getname" style="margin-top:8px">Get my rider name</button></p>
+   <div id="p-codewrap" class="hide"><p class="mut" style="margin:10px 0 4px">Your recovery code. Save it to use the same name on another device or after clearing your browser.</p><span id="codebox"></span> <button id="p-copycode">Copy</button></div>
+   <div class="row"><input id="p-recover" placeholder="Have a recovery code?" autocomplete="off" style="max-width:260px;font:inherit;font-size:16px;min-height:44px;border-radius:4px;border:1px solid var(--line);padding:0 12px;color:var(--ink);background:#1f2532"><button id="p-userec">Use code</button></div>
+  </fieldset>
+  <div class="row"><button id="p-post" class="go">Post my result</button><span class="mut" id="p-msg"></span></div>
+  </div>
+ </div>
 </main>
 
 <style>
@@ -193,7 +279,7 @@ footer b{color:var(--ink)}
 </style>
 <section id="privacy"><div class="wrap">
  <h2>Stays on your device</h2>
- <p>Everything happens in your browser. The camera picture and your readings are never sent anywhere, and there is no account and no cookies. Visits to this page are counted with GoatCounter, which uses no cookies and records no personal information such as your IP address. Your readings live in this browser until you clear them. <a href="privacy.html">Read the full privacy policy</a>.</p>
+ <p>Everything happens in your browser. The camera picture stays on your device, your readings leave it only if you post them to the rankings, and there is no account and no cookies. Visits to this page are counted with GoatCounter, which uses no cookies and records no personal information such as your IP address. Your readings live in this browser until you clear them. <a href="privacy.html">Read the full privacy policy</a>.</p>
 </div></section>
 <footer class="wrap">howlongwillmylightlast.com · Free · <b>Cookie count: 0.</b> <a href="privacy.html">Read the privacy policy</a></footer>
 
@@ -291,7 +377,7 @@ $('start').onclick=async()=>{
   if(S.rows.length)$('msg').textContent='A new run replaced the previous readings.';
   const mode=$('mode').value;
   if(mode==='runtime'&&r.val<15){$('status').textContent='Target looks dark';$('meta').textContent='Tap the light in the preview so the circle sits on it, then press Start.';return}
-  S=blank();S.mode=mode;S.start=Date.now();S.base=r.val;S.running=true;thumbs={};
+  S=blank();S.mode=mode;S.iv=+$('iv').value;S.start=Date.now();S.base=r.val;S.running=true;thumbs={};
   addRow(r);save();schedule();keepAwake();render();
 };
 function stopRun(){S.running=false;clearInterval(timer);try{wake&&wake.release()}catch(e){}}
@@ -346,8 +432,150 @@ function render(){
     (thumbs[e.t]?'<img src="'+thumbs[e.t]+'" alt="">':'')+
     '<span>'+clock(e.t)+'</span><span>+'+hm(e.t-S.start)+'</span><span class="mut">'+e.b+' ('+e.p+'%)</span></div>').join('');
   drawChart();
+  if(typeof drawCard==="function")drawCard();
 }
 if(S.mode){$('mode').value=S.mode;$('mode').onchange()}
+
+// ---- Share card ----
+const FK='lightlast-share';
+const F=['f-name','f-set','f-lm','f-age','f-price'];
+try{const sv=JSON.parse(localStorage.getItem(FK)||'{}');F.forEach(id=>{if(sv[id])$(id).value=sv[id]})}catch(e){}
+F.forEach(id=>$(id).addEventListener('input',()=>{try{const o={};F.forEach(k=>o[k]=$(k).value);localStorage.setItem(FK,JSON.stringify(o))}catch(e){}drawCard()}));
+const hm2=ms=>{const m=Math.round(ms/60000),h=Math.floor(m/60);return (h?h+' h ':'')+(m%60)+' m'};
+function summary(){
+  if(!S.start||!S.rows.length)return null;
+  const rt=S.mode==='runtime',last=S.rows[S.rows.length-1];
+  if(rt&&S.offAt)return{head:hm2(S.lastOn-S.start),sub:'to '+hm2(S.offAt-S.start)+' · the light went out in that window',done:true};
+  if(rt)return{head:hm2((S.lastOn||S.start)-S.start),sub:'and still going at the last check',done:false};
+  return{head:hm2(last.t-S.start),sub:'of brightness logged',done:true};
+}
+function lightName(){return $('f-name').value.trim()||'My light'}
+function detailBits(){const b=[];const st=$('f-set').value.trim(),lm=$('f-lm').value.trim(),age=$('f-age').value.trim(),pr=$('f-price').value.trim();
+  if(st)b.push(st);if(lm)b.push(lm.replace(/\s*(lm|lumens?)$/i,'')+' lm rated');if(age)b.push(age+' old');if(pr)b.push(pr);return b}
+function fit(c,txt,max,font,size,weight){let s=size;do{c.font=weight+' '+s+'px '+font;if(c.measureText(txt).width<=max)break;s-=2}while(s>18);return s}
+function drawCard(){
+  const cv=$('card'),c=cv.getContext('2d'),W=1200,H=675,sm=summary();
+  c.fillStyle='#0c0e13';c.fillRect(0,0,W,H);
+  c.fillStyle='#ffe27a';c.fillRect(0,0,W,10);
+  const CF='"Barlow Condensed", Barlow, sans-serif',BF='Barlow, sans-serif';
+  c.fillStyle='#ffe27a';c.font='700 30px '+CF;c.textBaseline='alphabetic';c.fillText('RUNTIME TEST REPORT',60,70);
+  c.fillStyle='#eef0f4';const nm=lightName();fit(c,nm,1080,CF,64,'800');c.fillText(nm,60,140);
+  c.fillStyle='#c9cdd6';c.font='500 26px '+BF;c.fillText(detailBits().join('  ·  ')||'Add your light details',60,182);
+  if(!sm){c.fillStyle='#9aa1ae';c.font='500 30px '+BF;c.fillText('Run a test and your result appears here.',60,320);}
+  else{
+    c.fillStyle='#eef0f4';c.font='800 120px '+CF;c.fillText(sm.head,60,330);
+    c.fillStyle='#c9cdd6';c.font='500 26px '+BF;c.fillText(sm.sub,60,372);
+  }
+  // chart
+  const x0=60,y0=410,cw=1080,ch=180;
+  c.fillStyle='#141821';c.fillRect(x0,y0,cw,ch);
+  const rows=S.rows||[];
+  if(rows.length>1){
+    const t0=rows[0].t,span=Math.max(1,rows[rows.length-1].t-t0),hrs=span/3600000;
+    const X=t=>x0+12+(t-t0)/span*(cw-24),Y=b=>y0+ch-10-b/100*(ch-20);
+    c.strokeStyle='#2a3040';c.lineWidth=1;c.fillStyle='#9aa1ae';c.font='500 18px '+BF;
+    const step=hrs>8?2:hrs>3?1:hrs>1?0.5:0.25;
+    for(let h=0;h<=hrs+1e-9;h+=step){const x=X(t0+h*3600000);c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0+ch);c.stroke();c.fillText((step<1?(h*60).toFixed(0)+' m':h+' h'),x-12,y0+ch+26)}
+    if(S.mode==='runtime'&&S.base){const y=Y(S.base*+$('th').value);c.setLineDash([8,8]);c.strokeStyle='#ff5c8a';c.beginPath();c.moveTo(x0,y);c.lineTo(x0+cw,y);c.stroke();c.setLineDash([])}
+    c.strokeStyle='#ffe27a';c.lineWidth=4;c.lineJoin='round';c.beginPath();rows.forEach((e,i)=>{const x=X(e.t),y=Y(e.b);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
+  }else{c.fillStyle='#9aa1ae';c.font='500 20px '+BF;c.fillText('Brightness graph',x0+16,y0+ch/2)}
+  // footer
+  c.fillStyle='#9aa1ae';c.font='500 20px '+BF;
+  const d=S.start?new Date(S.start).toLocaleDateString([], {year:'numeric',month:'short',day:'numeric'}):'';
+  const iv=S.iv||+$('iv').value,ivs=iv>=60?(iv/60)+' min':iv+' sec';
+  c.fillText((d?'Tested '+d+'  ·  ':'')+'checked every '+ivs,60,H-28);
+  c.fillStyle='#ffe27a';c.font='700 24px '+CF;const u='howlongwillmylightlast.com';c.fillText(u,W-60-c.measureText(u).width,H-28);
+}
+function shareText(){const sm=summary();const n=lightName(),b=detailBits();
+  if(!sm)return'';const rt=S.mode==='runtime';
+  return n+(b.length?' ('+b.join(', ')+')':'')+': '+(rt&&S.offAt?'lasted '+sm.head+' to '+hm2(S.offAt-S.start):rt?'still going after '+sm.head:'logged '+sm.head)+'. Tested at howlongwillmylightlast.com'}
+function cardBlob(){return new Promise(r=>$('card').toBlob(r,'image/png'))}
+function fileName(){const d=new Date(S.start||Date.now()),p=x=>String(x).padStart(2,'0');return 'light-test-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'.png'}
+async function saveImg(){const b=await cardBlob();const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('sh-msg').textContent='Saved '+fileName()}
+$('sh-save').onclick=()=>{if(!summary()){$('sh-msg').textContent='Run a test first.';return}drawCard();saveImg()};
+$('sh-text').onclick=async()=>{const t=shareText();if(!t){$('sh-msg').textContent='Run a test first.';return}try{await navigator.clipboard.writeText(t);$('sh-msg').textContent='Copied'}catch(e){$('sh-msg').textContent=t}};
+$('sh-share').onclick=async()=>{
+  if(!summary()){$('sh-msg').textContent='Run a test first.';return}
+  drawCard();const b=await cardBlob(),f=new File([b],fileName(),{type:'image/png'}),t=shareText();
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t,title:'My light test'});return}
+    if(navigator.share){await navigator.share({text:t,title:'My light test'});return}}
+  catch(e){if(e.name==='AbortError')return}
+  saveImg();
+};
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawCard);
+
+
+// ---- Post to the rankings ----
+const API='/api',RK='lightlast-rider';
+let CAT=null,rider=null;
+try{rider=JSON.parse(localStorage.getItem(RK)||'null')}catch(e){}
+const pm=t=>$('p-msg').textContent=t;
+function showRider(fresh){
+  if(!rider){$('p-getname').classList.remove('hide');return}
+  $('rider').innerHTML='';const t=document.createElement('span');t.append('You post as ');const b=document.createElement('b');b.textContent=rider.name;t.append(b);$('rider').append(t);
+  $('codebox').textContent=rider.code;$('p-codewrap').classList.remove('hide');
+  if(fresh)$('p-codewrap').scrollIntoView({block:'nearest'});
+}
+function saveRider(r){rider=r;try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}showRider(true)}
+async function api(path,body){const r=await fetch(API+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  let d={};try{d=await r.json()}catch(e){throw new Error('offline')}if(!r.ok)throw new Error(d.error||'Request failed');return d}
+function opt(sel,v,t){const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)}
+function fillBrands(){const s=$('p-brand');s.length=1;CAT.brands.forEach(b=>opt(s,b.id,b.name));opt(s,'other','Other brand…')}
+function fillModels(){const s=$('p-model'),bid=$('p-brand').value;s.length=1;
+  if(bid&&bid!=='other')CAT.models.filter(m=>String(m.brand_id)===bid).forEach(m=>opt(s,m.id,m.name));
+  if(bid)opt(s,'other','Other model…');syncOther()}
+function syncOther(){const bo=$('p-brand').value==='other',mo=$('p-model').value==='other'||bo;
+  $('w-brand-o').classList.toggle('hide',!bo);$('w-model-o').classList.toggle('hide',!mo);$('p-review').classList.toggle('hide',!mo);
+  if(bo){$('p-model').value='other'}}
+function syncSetting(){const t=$('p-stype').value;$('w-level').classList.toggle('hide',t!=='level');$('w-num').classList.toggle('hide',t==='level');$('p-numlab').textContent=t==='percent'?'Percent':'Lumens';autoRated()}
+function autoRated(){if(!CAT)return;const mid=Number($('p-model').value),t=$('p-stype').value;
+  if(t==='lumens'){$('p-rated').value=$('p-num').value;return}
+  const m=CAT.modes.find(x=>x.model_id===mid&&t==='level'&&x.level===$('p-level').value);if(m&&m.lumens)$('p-rated').value=m.lumens}
+function settingText(){const t=$('p-stype').value;return t==='level'?$('p-level').value:t==='percent'?$('p-num').value+'%':$('p-num').value+' lm'}
+function syncCard(){
+  const bs=$('p-brand'),ms=$('p-model');
+  const brand=bs.value==='other'?$('p-brand-o').value.trim():bs.value?bs.options[bs.selectedIndex].text:'';
+  const model=ms.value==='other'?$('p-model-o').value.trim():ms.value?ms.options[ms.selectedIndex].text:'';
+  if(brand||model)$('f-name').value=(brand+' '+model).trim();
+  const st=settingText();if(st&&!/^(%| lm)$/.test(st))$('f-set').value=st+($('p-flash').value==='1'?', flashing':', steady');
+  if($('p-rated').value)$('f-lm').value=$('p-rated').value;
+  if($('p-price').value)$('f-price').value='$'+$('p-price').value.replace(/^\$/,'');
+  drawCard();
+}
+['p-brand','p-model','p-brand-o','p-model-o','p-stype','p-level','p-num','p-flash','p-rated','p-price'].forEach(id=>$(id).addEventListener('input',()=>{
+  if(id==='p-brand')fillModels();if(id==='p-model')syncOther();if(id==='p-stype')syncSetting();if(id==='p-level'||id==='p-model'||id==='p-num')autoRated();syncCard()}));
+$('p-getname').onclick=async()=>{try{saveRider(await api('/rider',{}));pm('')}catch(e){pm(e.message==='offline'?'Posting is not available here yet.':e.message)}};
+$('p-userec').onclick=async()=>{const c=$('p-recover').value.trim();if(!c)return;try{const r=await api('/rider/recover',{code:c});saveRider({name:r.name,code:c.toUpperCase()});$('p-recover').value='';pm('Welcome back, '+r.name)}catch(e){pm(e.message)}};
+$('p-copycode').onclick=async()=>{try{await navigator.clipboard.writeText(rider.code);pm('Code copied')}catch(e){pm('Copy not allowed here')}};
+function deviceType(){const u=navigator.userAgent;if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return'tablet';if(/Android(?!.*Mobile)/.test(u))return'tablet';if(/iPhone|Android|Mobile/.test(u))return'phone';return'computer'}
+$('p-post').onclick=async()=>{
+  if(!S.start||S.rows.length<2)return pm('Run a test first.');
+  if(S.running)return pm('Stop the test or let it finish before posting.');
+  if(S.mode!=='runtime')return pm('Rankings take runtime tests. Brightness logs stay on your device.');
+  const bs=$('p-brand').value,ms=$('p-model').value;if(!bs||!ms)return pm('Choose your brand and model.');
+  if(!rider)return pm('Get your rider name first.');
+  const t=$('p-stype').value,val=t==='level'?$('p-level').value:$('p-num').value.trim();if(!val)return pm('Enter the setting.');
+  let rows=S.rows;if(rows.length>2000){const k=Math.ceil(rows.length/2000);rows=rows.filter((e,i)=>i%k===0||i===S.rows.length-1)}
+  const min=x=>Math.round((x-S.start)/6000)/10;
+  const body={code:rider.code,setting_type:t,setting_value:val,flashing:$('p-flash').value==='1',
+    rated_lumens:$('p-rated').value||null,est_lumens:$('p-est').value||null,temp_band:$('p-temp').value||null,place:$('p-place').value||null,
+    battery_age:$('p-age').value||null,price:$('p-price').value.replace(/^\$/,'')||null,device:deviceType(),
+    status:S.offAt?'out':'stopped',started_at:new Date(S.start).toISOString(),check_seconds:S.iv||+$('iv').value,
+    runtime_min:min(S.lastOn||S.start),runtime_max:S.offAt?min(S.offAt):null,readings:rows.map(e=>[min(e.t),e.b])};
+  if(bs==='other'){body.brand_other=$('p-brand-o').value;body.model_other=$('p-model-o').value}
+  else if(ms==='other'){body.brand_id=+bs;body.model_other=$('p-model-o').value}else body.model_id=+ms;
+  $('p-post').disabled=true;pm('Posting…');
+  try{const r=await api('/results',body);
+    pm(r.approved?'Posted. Thanks for adding to the rankings.':'Posted. It will appear once your light is added to the list.');
+    if(r.approved&&body.model_id){const a=document.createElement('a');a.href='results.html#model-'+body.model_id;a.textContent=' See it with other results';$('p-msg').append(a)}}
+  catch(e){pm(e.message==='offline'?'Posting is not available here yet.':e.message)}
+  finally{$('p-post').disabled=false}
+};
+showRider(false);syncSetting();
+api('/catalog').then(c=>{CAT=c;fillBrands();fillModels()}).catch(()=>{
+  $('p-form').classList.add('hide');const o=$('p-offline');o.classList.remove('hide');
+  o.textContent='Posting opens when the site moves to howlongwillmylightlast.com. Your test and report card work as usual.'});
+
 render();
 if(S.running){$('status').textContent='A run is in progress';$('meta').textContent='Turn on the camera to resume checks.'}
 }
