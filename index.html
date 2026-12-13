@@ -113,7 +113,7 @@ h2{font-size:clamp(28px,4vw,40px);font-weight:300}
   <h2>What people use it for</h2>
   <div class="uses">
     <div class="use"><h3>Bike headlights</h3><p>Run a Runtime test on each setting and learn the real burn time, not the box number.</p></div>
-    <div class="use"><h3>Taillights and flashers</h3><p>Flashing modes work too. Each check takes a two-second burst of readings and keeps the brightest.</p></div>
+    <div class="use"><h3>Taillights and flashers</h3><p>Flashing modes work too. Each check watches the light for four seconds and counts it as on if it flashes at any point.</p></div>
     <div class="use"><h3>Flashlights and lanterns</h3><p>Compare batteries or modes side by side before a trip.</p></div>
     <div class="use"><h3>Room light through the day</h3><p>Leave a Brightness log running to see when a room gets its best light.</p></div>
     <div class="use"><h3>Solar panel spots</h3><p>Log a candidate spot from sunrise to sunset, then repeat at another spot and compare the curves.</p></div>
@@ -140,10 +140,10 @@ h2{font-size:clamp(28px,4vw,40px);font-weight:300}
   <div>
     <h2>How brightness is measured</h2>
     <ul>
-      <li>Readings run from 0 to 100 and come from the average pixel brightness inside the target circle. Each check takes eight readings over two seconds and keeps the brightest.</li>
+      <li>Readings run from 0 to 100 and come from the average pixel brightness inside the target circle. Each check reads every video frame for four seconds and keeps the brightest, so blinking lights are caught.</li>
       <li>They are relative readings for comparing over time, not lux or lumens.</li>
       <li>Most phone cameras adjust exposure on their own. LightLast locks exposure where the browser allows it. Where it can't, slow changes such as daylight show up smaller than they really are, so compare runs made on the same device in the same spot.</li>
-      <li>A runtime test ends after two checks in a row below your "off" level, so a passing shadow does not end it.</li>
+      <li>A runtime test ends after three checks in a row below your "off" level, so a passing shadow does not end it. The reported time is the first of those three checks.</li>
     </ul>
   </div>
 </section>
@@ -168,7 +168,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const hm=ms=>{const m=Math.floor(ms/60000);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-const notes={runtime:'Runtime test: records the starting brightness and stops when the light goes out.',log:'Brightness log: records a reading at every check until you press Stop.'};
+const notes={runtime:'Runtime test: records the starting brightness and stops after three readings in a row show the light is out.',log:'Brightness log: records a reading at every check until you press Stop.'};
 
 function placeRoi(){const r=$('wrap').getBoundingClientRect(),d=Math.min(r.width,r.height)*.18;
   Object.assign(roi.style,{left:aim.x*100+'%',top:aim.y*100+'%',width:d+'px',height:d+'px'})}
@@ -181,10 +181,12 @@ function sample(withThumb){
   const r=$('wrap').getBoundingClientRect(),sc=Math.max(r.width/vw,r.height/vh);
   const ox=(vw*sc-r.width)/2,oy=(vh*sc-r.height)/2;
   const px=(aim.x*r.width+ox)/sc,py=(aim.y*r.height+oy)/sc,rad=Math.min(r.width,r.height)*.09/sc;
-  cv.width=vw;cv.height=vh;cx.drawImage(v,0,0);
   const x0=Math.max(0,Math.floor(px-rad)),y0=Math.max(0,Math.floor(py-rad));
   const w=Math.max(1,Math.min(vw-x0,Math.floor(2*rad))),h=Math.max(1,Math.min(vh-y0,Math.floor(2*rad)));
-  const d=cx.getImageData(x0,y0,w,h).data;let s=0;
+  // Copy only the target area, which is fast enough to run on every video frame
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  cx.drawImage(v,x0,y0,w,h,0,0,w,h);
+  const d=cx.getImageData(0,0,w,h).data;let s=0;
   for(let i=0;i<d.length;i+=4)s+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
   const val=s/(d.length/4)/2.55;
   let img=null;if(withThumb){const t=document.createElement('canvas');t.width=96;t.height=72;t.getContext('2d').drawImage(v,0,0,96,72);img=t.toDataURL('image/jpeg',.5)}
@@ -225,12 +227,20 @@ function addRow(r){
   thumbs[now]=r.img;const ks=Object.keys(thumbs);if(ks.length>300)delete thumbs[ks[0]];
   if(on)S.lastOn=now;
   const n=S.rows.length;
-  if(S.mode==='runtime'&&!on&&n>1&&!S.rows[n-2].on&&!S.offAt){S.offAt=S.rows[n-2].t;stopRun()}
+  // Three "off" readings in a row end the test; the first of the three marks when it went out
+  if(S.mode==='runtime'&&!S.offAt&&n>=3&&S.rows.slice(-3).every(e=>!e.on)){S.offAt=S.rows[n-3].t;stopRun()}
 }
-// Burst of 8 readings over about 2 seconds, keeping the brightest, so blinking lights read as on
-async function burst(){let best=null;for(let i=0;i<8;i++){const r=sample(false);if(r&&(!best||r.val>best.val))best=r;await new Promise(z=>setTimeout(z,250))}
-  if(!best)return null;const t=sample(true);if(t)best.img=t.img;return best}
-async function check(){const r=await burst();if(!r)return;addRow(r);save();render()}
+// Each check watches the target on every video frame for 4 seconds and keeps the brightest
+// reading, so a blinking light counts as on if it flashes at any point in that window
+const WATCH_MS=4000;let busy=false;
+function burst(){return new Promise(done=>{
+  let best=null,bestImg=null;const end=performance.now()+WATCH_MS;
+  const step=()=>{const r=sample(false);
+    if(r&&(!best||r.val>best.val)){best=r;bestImg=null}
+    if(performance.now()<end)requestAnimationFrame(step);
+    else{if(best){const t=sample(true);best.img=t?t.img:null}done(best)}};
+  requestAnimationFrame(step)})}
+async function check(){if(busy)return;busy=true;try{const r=await burst();if(r){addRow(r);save();render()}}finally{busy=false}}
 function schedule(){clearInterval(timer);timer=setInterval(check,+$('iv').value*1000)}
 
 $('start').onclick=async()=>{
