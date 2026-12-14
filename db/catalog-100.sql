@@ -1,13 +1,11 @@
--- 100 common bike lights with typical prices (from Rodney's list, December 2026). Safe to run more than once.
+-- Common bike lights with typical prices (from Rodney's list, December 2026). Safe to run more than once.
 INSERT OR IGNORE INTO brands (name) VALUES ('Blackburn'),('Bontrager'),('Bryton'),('Busch & Müller'),('CatEye'),('Cycliq'),('Cygolite'),('Exposure'),('Fenix'),('Garmin'),('Knog'),('Lezyne'),('Light & Motion'),('Magicshine'),('NiteRider'),('Outbound Lighting'),('Ravemen'),('Rockbros'),('SON (Schmidt)'),('Serfas'),('Supernova'),('Wahoo');
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Varia RTL515 Rearview Radar Taillight', 19999, 'tail' FROM brands WHERE name = 'Garmin';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Varia RCT715 Radar Camera Taillight', 39999, 'tail' FROM brands WHERE name = 'Garmin';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Varia RearVue 820 Radar Taillight', 24999, 'tail' FROM brands WHERE name = 'Garmin';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Varia UT800 Smart Headlight', 14999, 'head' FROM brands WHERE name = 'Garmin';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Varia Vue Front Camera Light', 54999, 'head' FROM brands WHERE name = 'Garmin';
-INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Micro Drive 800+ / Strip Drive 300+ Light Set', 10499, 'set' FROM brands WHERE name = 'Lezyne';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Micro Drive 800+ Headlight', 6499, 'head' FROM brands WHERE name = 'Lezyne';
-INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Micro Drive 800+ / KTV Drive+ Light Set', 8999, 'set' FROM brands WHERE name = 'Lezyne';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Fusion Drive Pro 600+ Headlight', 5499, 'head' FROM brands WHERE name = 'Lezyne';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Lite Drive 1200+ Headlight', 8499, 'head' FROM brands WHERE name = 'Lezyne';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Macro Drive 1400+ Headlight', 9999, 'head' FROM brands WHERE name = 'Lezyne';
@@ -15,17 +13,13 @@ INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Mega
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'KTV Drive Pro+ Rear Taillight', 3499, 'tail' FROM brands WHERE name = 'Lezyne';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Strip Drive Pro 400+ Rear Taillight', 4999, 'tail' FROM brands WHERE name = 'Lezyne';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Zecto Drive 250+ Rear Taillight', 4499, 'tail' FROM brands WHERE name = 'Lezyne';
-INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Lumina 1000 Boost / Sabre 110 Combo', 12999, 'set' FROM brands WHERE name = 'NiteRider';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Lumina 1200 Boost Headlight', 12499, 'head' FROM brands WHERE name = 'NiteRider';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Lumina 1400 Boost Headlight', 10999, 'head' FROM brands WHERE name = 'NiteRider';
-INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Lumina Micro 900 / Vmax+ 150 Light Set', 10499, 'set' FROM brands WHERE name = 'NiteRider';
-INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Lumina Micro 1150 / Vmax+ 180 Light Set', 11499, 'set' FROM brands WHERE name = 'NiteRider';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Swift 500 Headlight', 3999, 'head' FROM brands WHERE name = 'NiteRider';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Pro 1400 Race Headlight', 22999, 'head' FROM brands WHERE name = 'NiteRider';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Sabre 110 Taillight', 3499, 'tail' FROM brands WHERE name = 'NiteRider';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Solas 250 Taillight', 4999, 'tail' FROM brands WHERE name = 'NiteRider';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Omega 330 Taillight', 6499, 'tail' FROM brands WHERE name = 'NiteRider';
-INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Ion 200 RT / Flare RT Light Set', 13499, 'set' FROM brands WHERE name = 'Bontrager';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Ion Pro RT Headlight', 15499, 'head' FROM brands WHERE name = 'Bontrager';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Ion 100 R Headlight', 4499, 'head' FROM brands WHERE name = 'Bontrager';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Commuter Pro RT Headlight', 16499, 'head' FROM brands WHERE name = 'Bontrager';
@@ -40,7 +34,6 @@ INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Metr
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Metro Plus 800 Headlight', 6995, 'head' FROM brands WHERE name = 'Cygolite';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Velocity Pro 1600 Headlight', 14995, 'head' FROM brands WHERE name = 'Cygolite';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Ranger 2000 Headlight', 16995, 'head' FROM brands WHERE name = 'Cygolite';
-INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Streak 450 / Hotshot SL 50 Combo', 5995, 'set' FROM brands WHERE name = 'Cygolite';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Dash Pro 600 Headlight', 6995, 'head' FROM brands WHERE name = 'Cygolite';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'AMPP 400 Headlight', 3495, 'head' FROM brands WHERE name = 'CatEye';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'AMPP 500 Headlight', 4495, 'head' FROM brands WHERE name = 'CatEye';
@@ -51,7 +44,6 @@ INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Volt
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Rapid X2 Kinetic Taillight', 5495, 'tail' FROM brands WHERE name = 'CatEye';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'ViZ 300 Rear Taillight', 3995, 'tail' FROM brands WHERE name = 'CatEye';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'ViZ 450 Rear Taillight', 4995, 'tail' FROM brands WHERE name = 'CatEye';
-INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'ORB Rechargeable Front & Rear Set', 2995, 'set' FROM brands WHERE name = 'CatEye';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Detour Road Bike Light', 18500, 'head' FROM brands WHERE name = 'Outbound Lighting';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Trail Evo Mountain Bike Light', 24500, 'head' FROM brands WHERE name = 'Outbound Lighting';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Hangover Helmet Light', 13500, 'head' FROM brands WHERE name = 'Outbound Lighting';
@@ -77,14 +69,12 @@ INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Cobb
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'BC05R V2.0 Rechargeable Taillight', 1995, 'tail' FROM brands WHERE name = 'Fenix';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'BC06R Smart Brake Taillight', 3495, 'tail' FROM brands WHERE name = 'Fenix';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'BC26R 1600 Lumen Headlight', 8995, 'head' FROM brands WHERE name = 'Fenix';
-INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'BC28R Smart Head & Tail Light Combo', 12995, 'set' FROM brands WHERE name = 'Fenix';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'BC30 V2.0 Dual-Battery Headlight', 11995, 'head' FROM brands WHERE name = 'Fenix';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Urban 1000 FC Headlight', 10999, 'head' FROM brands WHERE name = 'Light & Motion';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Urban 500 Headlight', 5999, 'head' FROM brands WHERE name = 'Light & Motion';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Vis 180 Pro Taillight', 9999, 'tail' FROM brands WHERE name = 'Light & Motion';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Taz 1500 Headlight', 19999, 'head' FROM brands WHERE name = 'Light & Motion';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Dayblazer 1000 Headlight', 7499, 'head' FROM brands WHERE name = 'Blackburn';
-INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Dayblazer 400 / 65 Light Set', 4999, 'set' FROM brands WHERE name = 'Blackburn';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Grid Rear Taillight', 2499, 'tail' FROM brands WHERE name = 'Blackburn';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Gardia R300L Rearview Radar Taillight', 12999, 'tail' FROM brands WHERE name = 'Bryton';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'TRACKR Radar Taillight', 19999, 'tail' FROM brands WHERE name = 'Wahoo';
@@ -100,4 +90,25 @@ INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Q3 S
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Q1 Multiple Color Taillight', 1799, 'tail' FROM brands WHERE name = 'Rockbros';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'USL-TL80 Shield Taillight', 7499, 'tail' FROM brands WHERE name = 'Serfas';
 INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'PR1600 Dual-Beam Headlight', 12995, 'head' FROM brands WHERE name = 'Ravemen';
+-- Boxed sets: one entry for the front light and one for the tail light, each carrying the set's price
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Micro Drive 800+ / Strip Drive 300+ Light Set (Head)', 10499, 'head' FROM brands WHERE name = 'Lezyne';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Micro Drive 800+ / Strip Drive 300+ Light Set (Tail)', 10499, 'tail' FROM brands WHERE name = 'Lezyne';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Micro Drive 800+ / KTV Drive+ Light Set (Head)', 8999, 'head' FROM brands WHERE name = 'Lezyne';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Micro Drive 800+ / KTV Drive+ Light Set (Tail)', 8999, 'tail' FROM brands WHERE name = 'Lezyne';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Lumina 1000 Boost / Sabre 110 Combo (Head)', 12999, 'head' FROM brands WHERE name = 'NiteRider';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Lumina 1000 Boost / Sabre 110 Combo (Tail)', 12999, 'tail' FROM brands WHERE name = 'NiteRider';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Lumina Micro 900 / Vmax+ 150 Light Set (Head)', 10499, 'head' FROM brands WHERE name = 'NiteRider';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Lumina Micro 900 / Vmax+ 150 Light Set (Tail)', 10499, 'tail' FROM brands WHERE name = 'NiteRider';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Lumina Micro 1150 / Vmax+ 180 Light Set (Head)', 11499, 'head' FROM brands WHERE name = 'NiteRider';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Lumina Micro 1150 / Vmax+ 180 Light Set (Tail)', 11499, 'tail' FROM brands WHERE name = 'NiteRider';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Ion 200 RT / Flare RT Light Set (Head)', 13499, 'head' FROM brands WHERE name = 'Bontrager';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Ion 200 RT / Flare RT Light Set (Tail)', 13499, 'tail' FROM brands WHERE name = 'Bontrager';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Streak 450 / Hotshot SL 50 Combo (Head)', 5995, 'head' FROM brands WHERE name = 'Cygolite';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Streak 450 / Hotshot SL 50 Combo (Tail)', 5995, 'tail' FROM brands WHERE name = 'Cygolite';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'ORB Rechargeable Front & Rear Set (Head)', 2995, 'head' FROM brands WHERE name = 'CatEye';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'ORB Rechargeable Front & Rear Set (Tail)', 2995, 'tail' FROM brands WHERE name = 'CatEye';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'BC28R Smart Head & Tail Light Combo (Head)', 12995, 'head' FROM brands WHERE name = 'Fenix';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'BC28R Smart Head & Tail Light Combo (Tail)', 12995, 'tail' FROM brands WHERE name = 'Fenix';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Dayblazer 400 / 65 Light Set (Head)', 4999, 'head' FROM brands WHERE name = 'Blackburn';
+INSERT OR IGNORE INTO models (brand_id, name, msrp_cents, kind) SELECT id, 'Dayblazer 400 / 65 Light Set (Tail)', 4999, 'tail' FROM brands WHERE name = 'Blackburn';
 UPDATE models SET kind = 'head' WHERE kind IS NULL;
