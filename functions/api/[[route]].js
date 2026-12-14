@@ -7,7 +7,7 @@
 //   POST /api/results                 post a finished test
 //   GET  /api/results?model=ID        approved results for one model
 //   GET  /api/results/ID              one result with its readings
-//   GET  /api/top?by=&kind=           tested lights ranked: by lumenhours | lumensperdollar | tests; kind all | head | tail | set
+//   GET  /api/top?by=&kind=           tested lights ranked: by lumenhours | lumensperdollar | tests; kind all | head | tail
 //   GET  /api/admin/pending           brands/models waiting for approval  (Bearer ADMIN_TOKEN)
 //   POST /api/admin/approve           { type: 'brand'|'model', id }
 //   POST /api/admin/reject            { type: 'brand'|'model'|'result', id }
@@ -203,7 +203,7 @@ async function listResults(env, url) {
   return json({ results: r.results.map(x => ({ ...x, readings: JSON.parse(x.readings) })) });
 }
 
-const KINDS = ['head', 'tail', 'set'];
+const KINDS = ['head', 'tail'];
 const median = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
 
 // Rank tested lights. Lumen-hours: rated lumens x hours the light ran, for steady tests that ran
