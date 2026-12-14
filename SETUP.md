@@ -49,8 +49,8 @@ INSERT INTO model_modes (model_id, level, lumens, rated_minutes)
 ## Catalog update (December 2026)
 
 - New database: run `db/schema.sql`, `db/seed.sql`, then `db/catalog-100.sql`.
-- Database made before this update: run `db/migrate-002.sql` once, then `db/catalog-100.sql`.
+- Database made before this update: run `db/migrate-002.sql` once, then `db/catalog-100.sql`, then `db/migrate-003.sql`.
 
-`models` now has `msrp_cents` (typical price), `kind` (`head`, `tail` or `set`) and `photo_url`.
+`models` now has `msrp_cents` (typical price), `kind` (`head` or `tail`) and `photo_url`.
 Photos show only when `photo_url` is a path on this site, such as `/photos/garmin-varia-rtl515.jpg`,
 so pages never load images from another company's server.
