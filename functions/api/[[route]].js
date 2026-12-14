@@ -7,6 +7,7 @@
 //   POST /api/results                 post a finished test
 //   GET  /api/results?model=ID        approved results for one model
 //   GET  /api/results/ID              one result with its readings
+//   GET  /api/top?by=&kind=           tested lights ranked: by lumenhours | lumensperdollar | tests; kind all | head | tail | set
 //   GET  /api/admin/pending           brands/models waiting for approval  (Bearer ADMIN_TOKEN)
 //   POST /api/admin/approve           { type: 'brand'|'model', id }
 //   POST /api/admin/reject            { type: 'brand'|'model'|'result', id }
@@ -75,7 +76,7 @@ async function readBody(request) {
 async function catalog(env) {
   const [b, m, modes] = await Promise.all([
     env.DB.prepare('SELECT id, name FROM brands WHERE approved = 1 ORDER BY name').all(),
-    env.DB.prepare('SELECT m.id, m.brand_id, m.name, (SELECT COUNT(*) FROM results r WHERE r.model_id = m.id AND r.approved = 1) AS results FROM models m WHERE m.approved = 1 ORDER BY m.name').all(),
+    env.DB.prepare('SELECT m.id, m.brand_id, m.name, m.msrp_cents, m.kind, m.photo_url, (SELECT COUNT(*) FROM results r WHERE r.model_id = m.id AND r.approved = 1) AS results FROM models m WHERE m.approved = 1 ORDER BY m.name').all(),
     env.DB.prepare('SELECT model_id, level, lumens, rated_minutes FROM model_modes').all(),
   ]);
   return json({ brands: b.results, models: m.results, modes: modes.results, levels: LEVELS });
@@ -202,6 +203,46 @@ async function listResults(env, url) {
   return json({ results: r.results.map(x => ({ ...x, readings: JSON.parse(x.readings) })) });
 }
 
+const KINDS = ['head', 'tail', 'set'];
+const median = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+
+// Rank tested lights. Lumen-hours: rated lumens x hours the light ran, for steady tests that ran
+// until the light went out (the middle of the window between the last "on" and first "off" check).
+// Lumens per dollar: the brightest rated setting anyone tested, over the typical price
+// (or, when the catalog has none, the median price riders paid).
+async function topLights(env, url) {
+  const by = url.searchParams.get('by') || 'lumenhours';
+  const kind = url.searchParams.get('kind') || 'all';
+  if (!['lumenhours', 'lumensperdollar', 'tests'].includes(by)) return bad('Unknown ranking');
+  if (kind !== 'all' && !KINDS.includes(kind)) return bad('Unknown type');
+  const r = await env.DB.prepare(`SELECT r.model_id, r.flashing, r.status, r.rated_lumens, r.est_lumens, r.price_cents, r.runtime_min, r.runtime_max,
+      m.name AS model, m.kind, m.msrp_cents, m.photo_url, br.name AS brand
+     FROM results r JOIN models m ON m.id = r.model_id JOIN brands br ON br.id = m.brand_id
+     WHERE r.approved = 1 AND m.approved = 1 AND br.approved = 1 ${kind === 'all' ? '' : 'AND m.kind = ?'} LIMIT 20000`)
+    .bind(...(kind === 'all' ? [] : [kind])).all();
+  const g = new Map();
+  for (const x of r.results) {
+    let e = g.get(x.model_id);
+    if (!e) g.set(x.model_id, e = { model_id: x.model_id, brand: x.brand, model: x.model, kind: x.kind, photo_url: x.photo_url, msrp_cents: x.msrp_cents, tests: 0, lh: [], lm: 0, paid: [] });
+    e.tests++;
+    const lm = x.rated_lumens || x.est_lumens;
+    if (lm) e.lm = Math.max(e.lm, lm);
+    if (x.price_cents) e.paid.push(x.price_cents);
+    if (lm && !x.flashing && x.status === 'out' && x.runtime_max != null) e.lh.push(lm * (x.runtime_min + x.runtime_max) / 2 / 60);
+  }
+  let list = [...g.values()].map(e => {
+    const price = e.msrp_cents || median(e.paid);
+    const lh = median(e.lh);
+    return { model_id: e.model_id, brand: e.brand, model: e.model, kind: e.kind, photo_url: e.photo_url, tests: e.tests,
+      price_cents: price || null, lumens: e.lm || null,
+      lumen_hours: lh == null ? null : Math.round(lh),
+      lumens_per_dollar: e.lm && price ? Math.round(e.lm / (price / 100) * 10) / 10 : null };
+  });
+  const key = { lumenhours: 'lumen_hours', lumensperdollar: 'lumens_per_dollar', tests: 'tests' }[by];
+  list = list.filter(x => x[key] != null).sort((a, b) => b[key] - a[key] || b.tests - a.tests).slice(0, 25);
+  return json({ by, kind, lights: list });
+}
+
 async function oneResult(env, id) {
   const r = await env.DB.prepare(`SELECT ${SUMMARY_COLS}, r.readings FROM results r JOIN riders rd ON rd.id = r.rider_id
      JOIN models m ON m.id = r.model_id JOIN brands br ON br.id = m.brand_id WHERE r.id = ? AND r.approved = 1`).bind(id).first();
@@ -252,6 +293,7 @@ export async function onRequest({ request, env, params }) {
     if (a === 'results' && !b && request.method === 'POST') return await postResult(env, request);
     if (a === 'results' && !b && request.method === 'GET') return await listResults(env, url);
     if (a === 'results' && b && request.method === 'GET') return await oneResult(env, Number(b));
+    if (a === 'top' && request.method === 'GET') return await topLights(env, url);
     if (a === 'admin') return await admin(env, request, b);
     return bad('Not found', 404);
   } catch (e) {
