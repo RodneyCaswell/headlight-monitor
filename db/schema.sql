@@ -12,6 +12,9 @@ CREATE TABLE IF NOT EXISTS models (
   brand_id  INTEGER NOT NULL REFERENCES brands(id) ON DELETE CASCADE,
   name      TEXT NOT NULL COLLATE NOCASE,
   approved  INTEGER NOT NULL DEFAULT 1,
+  msrp_cents INTEGER,                   -- typical price
+  kind      TEXT,                       -- 'head', 'tail' or 'set'
+  photo_url TEXT,                       -- maker's product photo, once licensed
   UNIQUE (brand_id, name)
 );
 
