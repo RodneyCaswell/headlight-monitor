@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="An iPad propped on a table with its back camera facing a bike headlight. The iPad screen shows the light with the yellow target circle on it.">
+<defs>
+ <linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151a23"/><stop offset="1" stop-color="#07080b"/></linearGradient>
+ <linearGradient id="table" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232a36"/><stop offset="1" stop-color="#11151c"/></linearGradient>
+ <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff8d6" stop-opacity=".95"/><stop offset=".25" stop-color="#ffe27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="sglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#ffe9a0" stop-opacity=".8"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1016"/><stop offset="1" stop-color="#05060a"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#room)"/>
+<path d="M0 360 L800 360 L800 600 L0 600 Z" fill="url(#table)"/>
+<path d="M0 360 L800 360" stroke="#2c3441" stroke-width="2"/>
+<!-- the light on a small stand, behind the iPad, pointing toward its back camera -->
+<circle cx="400" cy="112" r="120" fill="url(#glow)"/>
+<path d="M392 140 L392 360 M408 140 L408 360" stroke="#3a4250" stroke-width="6"/>
+<rect x="356" y="98" width="88" height="44" rx="12" fill="#2a303b" stroke="#454e5e" stroke-width="2"/>
+<ellipse cx="400" cy="120" rx="30" ry="15" fill="#fffbe8"/>
+<rect x="430" y="104" width="10" height="6" rx="2" fill="#7fe08a"/>
+<!-- iPad, seen from behind the user's shoulder, screen facing the viewer -->
+<path d="M226 168 L574 168 Q590 168 592 184 L616 444 Q618 462 600 462 L200 462 Q182 462 184 444 L208 184 Q210 168 226 168 Z" fill="#20242c" stroke="#4a5160" stroke-width="3"/>
+<path d="M238 184 L562 184 L590 444 L210 444 Z" fill="url(#screen)"/>
+<!-- what the camera sees: the light, glowing near the center of the screen -->
+<circle cx="400" cy="300" r="64" fill="url(#sglow)"/>
+<ellipse cx="400" cy="300" rx="20" ry="11" fill="#ffffff"/>
+<!-- app bar on the screen -->
+<path d="M210 444 L590 444 L587 418 L213 418 Z" fill="#141821"/>
+<rect x="232" y="424" width="70" height="12" rx="3" fill="#ffe27a"/>
+<rect x="312" y="424" width="56" height="12" rx="3" fill="#2a3040"/>
+<text x="572" y="434" font-family="Barlow, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffe27a" text-anchor="end">0:42</text>
+<!-- charging cable -->
+<path d="M560 462 C 580 520, 690 500, 800 540" fill="none" stroke="#c9cdd6" stroke-width="5" stroke-linecap="round"/>
+<!-- iPad stand -->
+<path d="M300 462 L280 520 L520 520 L500 462" fill="#1a1f28" stroke="#323a48" stroke-width="2"/>
+</svg>

@@ -42,12 +42,31 @@ select:focus-visible,a:focus-visible{outline:3px solid var(--on);outline-offset:
 .res svg{width:100%;height:120px;display:block;background:var(--band);border-radius:4px}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:6px;padding:24px;color:var(--mut)}
 footer{padding:40px 0 32px;font-size:14px;color:var(--dim)}
+.cols{display:grid;gap:32px;grid-template-columns:minmax(0,1fr) minmax(300px,380px);align-items:start;margin-top:8px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+#top{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+#top h2{font-size:30px}
+#top .pick{margin-top:12px;gap:10px}
+#top .pick label{flex:1 1 140px}
+#top ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+#top li a{display:grid;grid-template-columns:28px 56px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border-radius:6px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+#top li a:hover{border-color:var(--on)}
+.rank{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:26px;color:var(--on);text-align:center}
+.ph{width:56px;height:56px;border-radius:4px;background:#fff;object-fit:contain}
+.ph.none{background:var(--band);display:grid;place-items:center}
+.ph.none svg{width:28px;height:28px;fill:none;stroke:var(--dim);stroke-width:1.6}
+.tn b{display:block;line-height:1.2}
+.tn .v{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;color:var(--on);line-height:1.1}
+.tn small{display:block;color:var(--dim);font-size:13px}
+.mhead{display:flex;gap:16px;align-items:center;margin-top:28px}
+.mhead img{width:96px;height:96px;border-radius:6px;background:#fff;object-fit:contain}
 </style>
 </head>
 <body>
 <div class="bar"><div class="wrap"><a class="home" href="./">howlongwillmylightlast.com</a><a href="test.html">Test your light</a></div></div>
 
 <main class="wrap" style="padding-block:48px 24px">
+<div class="cols"><div>
  <h1>Real-world results</h1>
  <p class="lede">Runtime tests posted by riders. Pick a brand and model to see how long each light really lasted, and how it was set up.</p>
  <div class="pick">
@@ -56,10 +75,23 @@ footer{padding:40px 0 32px;font-size:14px;color:var(--dim)}
  </div>
  <p class="mut" id="msg" style="margin-top:14px"></p>
  <section id="out" hidden>
-  <h2 id="title" style="margin-top:28px"></h2>
+  <div class="mhead"><img id="mphoto" alt="" hidden><div><h2 id="title"></h2><div class="mut" id="mprice"></div></div></div>
   <div id="summary"></div>
   <div id="list"></div>
  </section>
+ </div>
+ <aside id="top" aria-labelledby="toph">
+  <h2 id="toph">Top lights</h2>
+  <p class="mut" style="margin:4px 0 0">Ranked from riders' posted tests.</p>
+  <div class="pick">
+   <label>Rank by<select id="tby"><option value="lumenhours">Lumen-hours</option><option value="lumensperdollar">Lumens per dollar</option><option value="tests">Most tested</option></select></label>
+   <label>Type<select id="tkind"><option value="all">All lights</option><option value="head">Headlights</option><option value="tail">Taillights</option><option value="set">Light sets</option></select></label>
+  </div>
+  <ol id="tlist"></ol>
+  <p class="mut" id="tmsg"></p>
+  <p class="mut" id="tnote" style="margin:12px 0 0"></p>
+ </aside>
+</div>
 </main>
 <footer class="wrap">Results come from riders' own tests and pass automatic checks before they appear. <a href="privacy.html">Privacy policy</a> · Cookie count: 0</footer>
 
@@ -88,6 +120,8 @@ const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2
 
 function show(model,results){
   $('out').hidden=false;$('title').textContent=model.brandName+' '+model.name;
+  $('mprice').textContent=model.msrp_cents?'Typical price $'+(model.msrp_cents/100).toFixed(2):'';
+  if(ownPhoto(model.photo_url)){$('mphoto').src=model.photo_url;$('mphoto').hidden=false}else $('mphoto').hidden=true;
   const sum=$('summary');sum.replaceChildren();const list=$('list');list.replaceChildren();
   if(!results.length){list.append(el('div','No results for this light yet. Be the first: run a test and post it.','empty'));return}
   // Median runtime per setting, from tests that ran until the light went out
@@ -110,6 +144,25 @@ function show(model,results){
   });
 }
 
+const NOTE={lumenhours:'Rated lumens times the hours the light ran, from steady tests that ran until the light went out. Higher means more light from one charge.',
+  lumensperdollar:'The brightest rated setting riders tested, divided by the typical price.',tests:'Lights with the most posted tests.'};
+const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h9l3-3h4v12h-4l-3-3H4z"/><path d="M20 12h2"/></svg>';
+const ownPhoto=u=>typeof u==='string'&&/^\/[\w\-./]+$/.test(u);
+function photo(u,cls){if(ownPhoto(u)){const i=document.createElement('img');i.src=u;i.alt='';i.className=cls;return i}
+  const d=el('div',null,cls+' none');d.innerHTML=ICON;return d}
+async function loadTop(){
+  const by=$('tby').value,kind=$('tkind').value;$('tnote').textContent=NOTE[by];$('tmsg').textContent='Loading…';$('tlist').replaceChildren();
+  try{const r=await fetch('/api/top?by='+by+'&kind='+kind).then(x=>x.json());$('tmsg').textContent='';
+    if(!r.lights||!r.lights.length){$('tmsg').textContent='No tested lights in this group yet. Run a test and post it to put a light on the board.';return}
+    r.lights.forEach((x,i)=>{const li=el('li'),a=el('a');a.href='#model-'+x.model_id;
+      const n=el('div',null,'tn');n.append(el('b',x.brand+' '+x.model));
+      const v=by==='lumenhours'?Math.round(x.lumen_hours).toLocaleString()+' lumen-hours':by==='lumensperdollar'?x.lumens_per_dollar+' lumens per $':x.tests+(x.tests===1?' test':' tests');
+      n.append(el('div',v,'v'));
+      n.append(el('small',[x.lumens&&x.lumens+' lm',x.price_cents&&'$'+(x.price_cents/100).toFixed(2),by!=='tests'&&x.tests+(x.tests===1?' test':' tests')].filter(Boolean).join(' · ')));
+      a.append(el('span',String(i+1),'rank'),photo(x.photo_url,'ph'),n);li.append(a);$('tlist').append(li)})}
+  catch(e){$('tmsg').textContent='Rankings are not available right now.'}
+}
+$('tby').onchange=loadTop;$('tkind').onchange=loadTop;
 function fillModels(){const s=$('model'),b=$('brand').value;s.length=1;
   CAT.models.filter(m=>String(m.brand_id)===b).forEach(m=>opt(s,m.id,m.name+(m.results?' ('+m.results+')':'')))}
 async function load(id){
@@ -124,6 +177,7 @@ function route(){const m=/^#model-(\d+)$/.exec(location.hash);if(m&&CAT)load(Num
 $('brand').onchange=()=>{fillModels();$('out').hidden=true};
 $('model').onchange=()=>{const v=$('model').value;if(v)location.hash='model-'+v};
 addEventListener('hashchange',route);
+loadTop();
 fetch('/api/catalog').then(r=>r.json()).then(c=>{CAT=c;const s=$('brand');c.brands.forEach(b=>opt(s,b.id,b.name));route()})
   .catch(()=>{$('msg').textContent='Results open when the site moves to howlongwillmylightlast.com.'});
 }

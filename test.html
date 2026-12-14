@@ -30,6 +30,21 @@ h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;text
 video{width:100%;height:100%;object-fit:cover;display:block}
 #roi{position:absolute;border:3px solid var(--on);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #0008}
 #hint{position:absolute;inset:auto 0 0 0;padding:10px 12px;font-size:14px;background:rgba(0,0,0,.65)}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+.camctl{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+.camctl .field{min-width:150px}
+#setup{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#tips{position:absolute;inset:auto 0 0 0;padding:12px 16px 14px;font-size:14px;line-height:1.4;background:linear-gradient(transparent,rgba(0,0,0,.82) 22%);display:none}
+#tips b{display:block;font-size:15px;color:var(--on)}
+#tips ul{margin:4px 0 0;padding-left:18px}
+#play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(26%,120px);aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:4px solid var(--on);background:rgba(12,14,19,.35);box-shadow:0 0 0 2px #0008;display:none;cursor:pointer}
+#play svg{width:46%;height:46%;fill:var(--on);margin-left:6%}
+#play:hover{background:rgba(12,14,19,.6)}
+#wrap.off{cursor:pointer}
+#wrap.off #setup,#wrap.off #tips,#wrap.off #play{display:block}
+#wrap.off #play{display:grid;place-items:center}
+#wrap.off #roi,#wrap.off #hint,#wrap.off video{display:none}
+@media(max-width:600px){#tips{font-size:13px;padding:10px 12px}#tips li:nth-child(3){display:none}}
 button,select,input,textarea{font:inherit;font-size:16px;border-radius:4px;border:1px solid var(--line);color:var(--ink);background:#1f2532}
 button,select,input{min-height:44px;padding:0 14px}
 textarea{padding:10px 12px;width:100%;min-height:80px;resize:vertical}
@@ -59,7 +74,7 @@ legend{padding:0 6px;font-family:"Barlow Condensed",sans-serif;font-weight:700;f
 #shareSec{margin-top:28px;border:2px solid var(--on);border-radius:8px;padding:20px;background:#12161f}
 .sgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);margin-top:14px}
 @media(max-width:860px){.sgrid{grid-template-columns:minmax(0,1fr)}}
-#card{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line);background:#000}
+#card{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
 #rider b{color:var(--on);font-size:20px}
 #codebox{font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:.06em;color:var(--ink)}
 footer{padding:40px 0 32px;font-size:14px;color:var(--dim)}
@@ -70,20 +85,22 @@ footer{padding:40px 0 32px;font-size:14px;color:var(--dim)}
 <div class="bar"><div class="wrap"><a class="home" href="./">howlongwillmylightlast.com</a><nav><a href="results.html">Results</a><a href="./#needs">What you need</a><a href="privacy.html">Privacy</a></nav></div></div>
 
 <main class="wrap" style="padding-block:40px 24px">
- <h1>Run a test</h1>
- <p class="mut" style="font-size:17px;max-width:46em;margin:10px 0 0">Prop your phone, tablet or laptop so the camera sees the light, plug it in, and keep this page open. Fill in your test details any time during the test. They are saved on this device and included in your download.</p>
+ <div class="head">
+  <h1>Run a test</h1>
+  <div class="camctl"><button id="camBtn" class="go">Turn on camera</button><label class="field">Camera<select id="cam"><option value="environment">Back camera</option><option value="user">Front camera</option></select></label></div>
+ </div>
 
  <div class="app">
   <div>
-   <div id="wrap"><video id="v" playsinline muted autoplay></video><div id="roi"></div><div id="hint">Turn on the camera, then tap the light to aim the target circle.</div></div>
-   <div class="row">
-     <label class="field">Camera<select id="cam"><option value="user">Front camera</option><option value="environment">Back camera</option></select></label>
-     <button id="camBtn" style="align-self:end">Turn on camera</button>
-   </div>
+   <div id="wrap" class="off"><video id="v" playsinline muted autoplay></video>
+    <img id="setup" src="setup.svg" alt="A tablet propped on a table with its back camera facing a bike headlight. The screen shows the light with the yellow target circle on it.">
+    <div id="tips"><b>Before you start</b><ul><li>Prop your device so its camera faces the light, and plug it in.</li><li>Turn off Auto-Lock, Screen Saver and Sleep.</li><li>Switch off the light's motion auto-off.</li><li>Tap the yellow circle to turn on the camera.</li></ul></div>
+    <button id="play" type="button" aria-label="Turn on the camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg></button>
+    <div id="roi"></div><div id="hint">Tap the light to aim the target circle.</div></div>
    <div class="row">
      <label class="field">Mode<select id="mode"><option value="runtime">Runtime test</option><option value="log">Brightness log</option></select></label>
-     <label class="field">Check every<select id="iv"><option value="10">10 seconds</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option><option value="900">15 minutes</option></select></label>
-     <label class="field" id="thWrap">Counts as off below<select id="th"><option value="0.3">30% of start</option><option value="0.5" selected>50% of start</option><option value="0.7">70% of start</option></select></label>
+     <label class="field">Check every<select id="iv"><option value="10">10 seconds</option><option value="60">1 minute</option><option value="300">5 minutes</option><option value="900" selected>15 minutes</option></select></label>
+     <label class="field" id="thWrap">Counts as off below<select id="th"><option value="0.3" selected>30% of start</option><option value="0.5">50% of start</option><option value="0.7">70% of start</option></select></label>
    </div>
    <p id="mode-note" class="mut" style="margin:8px 0 0"></p>
    <div class="row">
@@ -152,7 +169,7 @@ footer{padding:40px 0 32px;font-size:14px;color:var(--dim)}
   <p class="mut" style="margin:4px 0 0">Your test is complete. Save the report card, share it with friends, or post it to the public rankings.</p>
   <div class="sgrid">
    <div>
-    <canvas id="card" width="1200" height="675" aria-label="Your test report card"></canvas>
+    <canvas id="card" width="1200" height="1080" aria-label="Your test report card"></canvas>
     <div class="row"><button id="sh-share">Share image</button><button id="sh-save">Save image</button><button id="sh-text">Copy text</button><span class="mut" id="sh-msg"></span></div>
    </div>
    <div id="post">
@@ -189,7 +206,7 @@ const notes={runtime:'Runtime test: records the starting brightness and stops af
 
 function placeRoi(){const r=$('wrap').getBoundingClientRect(),d=Math.min(r.width,r.height)*.18;
   Object.assign(roi.style,{left:aim.x*100+'%',top:aim.y*100+'%',width:d+'px',height:d+'px'})}
-$('wrap').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();
+$('wrap').addEventListener('click',e=>{if(!stream){camOn();return}const r=e.currentTarget.getBoundingClientRect();
   aim={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};placeRoi()});
 new ResizeObserver(placeRoi).observe($('wrap'));
 
@@ -215,13 +232,14 @@ async function camOn(){
     if(stream)stream.getTracks().forEach(t=>t.stop());
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:$('cam').value,width:{ideal:640},height:{ideal:480}},audio:false});
     v.srcObject=stream;await v.play();
+    $('wrap').classList.remove('off');
     $('hint').textContent='Tap the light to aim the target circle.';
     $('camBtn').textContent='Restart camera';
     clearInterval(liveT);liveT=setInterval(()=>{const r=sample(false);if(r)$('live').textContent=r.val.toFixed(1)},1000);
     $('expo').textContent='Exposure: automatic';
     render();
     if(S.running){schedule();keepAwake()}
-  }catch(e){$('status').textContent='Camera unavailable';$('hint').textContent='Camera access was blocked ('+e.name+'). Allow camera access for this site and try again.'}
+  }catch(e){stream=null;$('wrap').classList.add('off');$('tips').innerHTML='<b>Camera access was blocked</b>Allow camera access for this site in your browser settings, then tap the yellow circle again.';$('status').textContent='Camera unavailable';$('hint').textContent='Camera access was blocked ('+e.name+'). Allow camera access for this site and try again.'}
 }
 async function lockExposure(){
   try{const t=stream.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{};
@@ -340,6 +358,9 @@ function syncSetting(){const t=$('p-stype').value;$('w-level').classList.toggle(
 function autoRated(){const t=$('p-stype').value;if(t==='lumens'){$('p-rated').value=$('p-num').value;return}
   if(!CAT||t!=='level')return;const mid=Number($('p-model').value);
   const m=CAT.modes.find(x=>x.model_id===mid&&x.level===$('p-level').value);if(m&&m.lumens)$('p-rated').value=m.lumens}
+function autoPrice(){const el=$('p-price');if(el.value&&!el.dataset.auto)return;
+  const m=CAT&&CAT.models.find(x=>String(x.id)===$('p-model').value);
+  if(m&&m.msrp_cents){el.value=(m.msrp_cents/100).toFixed(2);el.dataset.auto='1'}else if(el.dataset.auto){el.value='';el.dataset.auto=''}}
 const selText=id=>{const s=$(id);return s.value&&s.value!=='other'?s.options[s.selectedIndex].text:''};
 function brandName(){return $('p-brand').value==='other'?$('p-brand-o').value.trim():selText('p-brand')}
 function modelName(){return $('p-model').value==='other'?$('p-model-o').value.trim():selText('p-model')}
@@ -350,7 +371,7 @@ const TEMPS={'<32':'Below 32°F','32-50':'32 to 50°F','50-70':'50 to 70°F','70
 const AGES={'new':'New','<1y':'Under 1 year','1-2y':'1 to 2 years','2y+':'Over 2 years'};
 DF.forEach(id=>$(id).addEventListener('input',()=>{
   if(id==='p-brand')fillModels();if(id==='p-model')syncOther();if(id==='p-stype')syncSetting();
-  if(['p-level','p-model','p-num','p-stype'].includes(id))autoRated();saveDetails();drawCard()}));
+  if(['p-level','p-model','p-num','p-stype'].includes(id))autoRated();if(id==='p-model')autoPrice();if(id==='p-price')$('p-price').dataset.auto='';saveDetails();drawCard()}));
 
 // ---- CSV with the test details on top ----
 function q(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
@@ -383,30 +404,46 @@ function detailBits(){const b=[];const st=settingText(),lm=$('p-rated').value.tr
   if(st)b.push(st);if(lm)b.push(lm+' lm rated');if(age)b.push(age==='New'?'New battery':age+' old');if(pr)b.push('$'+pr.replace(/^\$/,''));return b}
 function fit(c,txt,max,font,size,weight){let s=size;do{c.font=weight+' '+s+'px '+font;if(c.measureText(txt).width<=max)break;s-=2}while(s>18);return s}
 function drawCard(){
-  const cv=$('card'),c=cv.getContext('2d'),W=1200,H=675,sm=summary();
-  c.fillStyle='#0c0e13';c.fillRect(0,0,W,H);c.fillStyle='#ffe27a';c.fillRect(0,0,W,10);
-  const CF='"Barlow Condensed", Barlow, sans-serif',BF='Barlow, sans-serif';
-  c.fillStyle='#ffe27a';c.font='700 30px '+CF;c.textBaseline='alphabetic';c.fillText(S.mode==='log'?'BRIGHTNESS LOG':'RUNTIME TEST REPORT',60,70);
-  c.fillStyle='#eef0f4';const nm=lightName()||'My light';fit(c,nm,1080,CF,64,'800');c.fillText(nm,60,140);
-  c.fillStyle='#c9cdd6';c.font='500 26px '+BF;c.fillText(detailBits().join('  ·  ')||'Add your light details',60,182);
-  if(!sm){c.fillStyle='#9aa1ae';c.font='500 30px '+BF;c.fillText('Run a test and your result appears here.',60,320)}
-  else{c.fillStyle='#eef0f4';c.font='800 120px '+CF;c.fillText(sm.head,60,330);c.fillStyle='#c9cdd6';c.font='500 26px '+BF;c.fillText(sm.sub,60,372)}
-  const x0=60,y0=410,cw=1080,ch=180;c.fillStyle='#141821';c.fillRect(x0,y0,cw,ch);
+  const cv=$('card'),c=cv.getContext('2d'),W=1200,H=1080,sm=summary();
+  const BF='Barlow, Helvetica, Arial, sans-serif',MF='ui-monospace, Menlo, Consolas, "Courier New", monospace',INK='#111318',DIM='#5d6370',RULE='#111318',OR='#f2552c';
+  c.fillStyle='#ffffff';c.fillRect(0,0,W,H);
+  const L=24,R=W-24,T=24,B=H-24;c.strokeStyle=RULE;c.lineWidth=4;c.strokeRect(L,T,R-L,B-T);
+  const line=(x1,y1,x2,y2,w)=>{c.lineWidth=w||3;c.strokeStyle=RULE;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
+  c.textBaseline='alphabetic';
+  // header
+  c.fillStyle=INK;c.font='700 34px '+BF;c.fillText(S.mode==='log'?'BRIGHTNESS LOG':'RUNTIME TEST REPORT',L+36,T+64);
+  c.fillStyle=DIM;c.font='500 30px '+BF;const u='howlongwillmylightlast.com';c.fillText(u,R-36-c.measureText(u).width,T+64);
+  line(L,T+100,R,T+100);
+  // detail cells
+  const mid=(L+R)/2,r1=T+100,r2=r1+130,r3=r2+130;line(mid,r1,mid,r3);line(L,r2,R,r2);line(L,r3,R,r3);
+  const lm=$('p-rated').value.trim(),nm=(lightName()||'My light')+(lm?', '+lm+' lm':'');
+  const st=S.start?new Date(S.start):null,iv=S.iv||+$('iv').value;
+  const cell=(x,y,label,val,mono)=>{c.fillStyle=DIM;c.font='500 28px '+BF;c.fillText(label,x+36,y+48);
+    c.fillStyle=INK;const f=mono?MF:BF;let s=34;do{c.font='700 '+s+'px '+f;if(c.measureText(val).width<=mid-L-72)break;s-=2}while(s>18);c.fillText(val,x+36,y+98)};
+  cell(L,r1,'Light',nm);cell(mid,r1,'Mode',S.mode==='log'?'Brightness log':(settingText()||'Not given'));
+  cell(L,r2,'Started',st?st.toLocaleDateString([],{month:'short',day:'numeric'})+', '+clock(S.start):'Not started',true);
+  cell(mid,r2,'Checked every',iv>=60?(iv/60)+' min':iv+' sec',true);
+  // runtime
+  const y0=r3;c.fillStyle=DIM;c.font='500 30px '+BF;c.fillText(S.mode==='log'?'Logged':S.offAt?'Lasted':'Still on after',L+36,y0+56);
+  c.fillStyle=INK;c.font='700 128px '+MF;c.fillText(sm?sm.head:'0 m',L+30,y0+180);
+  c.fillStyle=DIM;c.font='500 28px '+BF;
+  const sub=!sm?'Run a test and your result appears here.':S.mode==='runtime'&&S.offAt?'Last seen on '+clock(S.lastOn)+' · first seen out '+clock(S.offAt):S.mode==='runtime'?'Stopped while the light was still on':'Brightness recorded at every check';
+  c.fillText(sub,L+36,y0+228);
+  // graph
+  const gx=L+50,gy=y0+270,gw=R-L-100,gh=B-gy-80;
+  c.strokeStyle='#d9dce2';c.lineWidth=2;
+  for(let i=0;i<=3;i++){const y=gy+gh*i/3;c.beginPath();c.moveTo(gx,y);c.lineTo(gx+gw,y);c.stroke()}
   const rows=S.rows||[];
   if(rows.length>1){
     const t0=rows[0].t,span=Math.max(1,rows[rows.length-1].t-t0),hrs=span/3600000;
-    const X=t=>x0+12+(t-t0)/span*(cw-24),Y=b=>y0+ch-10-b/100*(ch-20);
-    c.strokeStyle='#2a3040';c.lineWidth=1;c.fillStyle='#9aa1ae';c.font='500 18px '+BF;
-    const step=hrs>8?2:hrs>3?1:hrs>1?0.5:0.25;
-    for(let h=0;h<=hrs+1e-9;h+=step){const x=X(t0+h*3600000);c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0+ch);c.stroke();c.fillText((step<1?(h*60).toFixed(0)+' m':h+' h'),x-12,y0+ch+26)}
-    if(S.mode==='runtime'&&S.base){const y=Y(S.base*+$('th').value);c.setLineDash([8,8]);c.strokeStyle='#ff5c8a';c.beginPath();c.moveTo(x0,y);c.lineTo(x0+cw,y);c.stroke();c.setLineDash([])}
-    c.strokeStyle='#ffe27a';c.lineWidth=4;c.lineJoin='round';c.beginPath();rows.forEach((e,i)=>{const x=X(e.t),y=Y(e.b);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
-  }else{c.fillStyle='#9aa1ae';c.font='500 20px '+BF;c.fillText('Brightness graph',x0+16,y0+ch/2)}
-  c.fillStyle='#9aa1ae';c.font='500 20px '+BF;
-  const d=S.start?new Date(S.start).toLocaleDateString([], {year:'numeric',month:'short',day:'numeric'}):'';
-  const iv=S.iv||+$('iv').value,ivs=iv>=60?(iv/60)+' min':iv+' sec';
-  c.fillText((d?'Tested '+d+'  ·  ':'')+'checked every '+ivs,60,H-28);
-  c.fillStyle='#ffe27a';c.font='700 24px '+CF;const u='howlongwillmylightlast.com';c.fillText(u,W-60-c.measureText(u).width,H-28);
+    const X=t=>gx+(t-t0)/span*gw,Y=b=>gy+gh-Math.min(100,b)/100*gh;
+    const step=hrs>12?4:hrs>6?2:hrs>2?1:hrs>1?0.5:hrs>0.25?0.25:1/12;
+    c.fillStyle=INK;c.font='500 26px '+MF;
+    for(let h=0;h<=hrs+1e-9;h+=step){const x=X(t0+h*3600000);c.strokeStyle='#d9dce2';c.beginPath();c.moveTo(x,gy);c.lineTo(x,gy+gh);c.stroke();
+      const lab=step<1?Math.round(h*60)+' m':h+' h';c.fillText(lab,Math.min(x-c.measureText(lab).width/2,gx+gw-c.measureText(lab).width),gy+gh+44)}
+    c.strokeStyle=OR;c.lineWidth=6;c.lineJoin='round';c.beginPath();rows.forEach((e,i)=>{const x=X(e.t),y=Y(e.b);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
+  }else{c.fillStyle=DIM;c.font='500 26px '+BF;c.fillText('Brightness graph',gx+10,gy+gh/2)}
+  line(gx,gy+gh,gx+gw,gy+gh,3);
 }
 function shareText(){const sm=summary();if(!sm)return'';const n=lightName()||'My light',b=detailBits(),rt=S.mode==='runtime';
   return n+(b.length?' ('+b.join(', ')+')':'')+': '+(rt&&S.offAt?'lasted '+sm.head+' to '+hm2(S.offAt-S.start):rt?'still on after '+sm.head:'logged '+sm.head)+'. Tested at howlongwillmylightlast.com'}

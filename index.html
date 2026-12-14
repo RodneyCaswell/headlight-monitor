@@ -21,6 +21,8 @@ h1,h2,h3{margin:0;line-height:1.05}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 h2.sec{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(32px,5vw,44px);text-transform:uppercase;margin-bottom:24px}
 .grid{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.uses3 .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.uses3 .grid{grid-template-columns:minmax(0,1fr)}}
 .tile h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;color:var(--on)}
 .tile p{margin:6px 0 0;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -51,7 +53,7 @@ h2.sec{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp
   <div class="wrap inner">
     <h1>How long will my light last?</h1>
     <p class="tag">Don't be left in the dark.</p>
-    <p class="lede">Test YOUR light for peace of mind. Manufacturer's overestimate. Batteries degrade. Wondering how many commutes you'll get? Use your device with a web connection and a camera.</p>
+    <p class="lede">Test your light for peace of mind.<br>Manufacturers overestimate. Batteries degrade.<br>Wondering how many commutes you'll get?<br>Use your phone, tablet, or PC to test it out.</p>
     <div class="cta"><a class="btn" href="test.html">Start the test</a><span>Free. No sign-up. Your readings stay on your device.</span></div>
   </div>
 </header>
@@ -64,8 +66,8 @@ h2.sec{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp
 </style>
 <section class="strip"><div class="wrap grid">
   <div><b>6:15</b><span>a 200-lumen low beam, sample run</span></div>
-  <div><b>4 sec</b><span>of watching per check, so blinkers count</span></div>
-  <div><b>0 bytes</b><span>of camera images sent anywhere</span></div>
+  <div><b>4 sec</b><span>interval per check, so blinkies work</span></div>
+  <div><b>0 bytes</b><span>of images, cookies, or data, sent anywhere</span></div>
 </div></section>
 
 
@@ -77,21 +79,20 @@ h2.sec{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp
 .steps h3{font-size:26px}
 section.pad{padding-block:40px 24px}
 </style>
-<section id="uses" class="wrap pad">
+<section id="uses" class="wrap pad uses3">
  <h2 class="sec">Put it on anything that glows</h2>
  <div class="grid">
   <div class="use"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9H8M15 9l1-3h2"/></svg><h3>Headlights</h3><p>The real number for every setting, not the one on the box.</p></div>
   <div class="use"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="3"/><path d="M12 8v2M12 14v2M3 12h2M19 12h2"/></svg><h3>Taillights</h3><p>Flash and pulse modes work. Each check watches for a full blink.</p></div>
   <div class="use"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6v5l-1 2v11h-4V10L9 8z"/><path d="M12 13v3"/></svg><h3>Flashlights</h3><p>Compare batteries and modes before a trip.</p></div>
-  <div class="use"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><h3>Daylight and solar</h3><p>Log a window or a panel spot from sunrise to sunset.</p></div>
  </div>
 </section>
 
 <section class="wrap pad">
  <div class="steps grid">
-  <div class="tile"><h3>Prop it up</h3><p>Phone or tablet facing the light, plugged in, screen set to stay on.</p></div>
+  <div class="tile"><h3>Prop it up</h3><p>Phone or tablet facing the light, plugged in.<br>Turn off Auto-Lock, Screen Saver, Sleep, etc</p></div>
   <div class="tile"><h3>Tap the light</h3><p>A circle marks what the camera watches.</p></div>
-  <div class="tile"><h3>Go to bed</h3><p>In the morning, read the runtime, download your data, and share your result if you like.</p></div>
+  <div class="tile"><h3>Let it go</h3><p>When it dies, read the runtime, download your data, and share your result.</p></div>
  </div>
 </section>
 
