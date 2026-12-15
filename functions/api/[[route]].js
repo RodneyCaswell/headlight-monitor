@@ -2,8 +2,10 @@
 // Bindings: DB (D1 database), ADMIN_TOKEN (secret, for the approval queue)
 //
 //   GET  /api/catalog                 approved brands, models and rated modes
-//   POST /api/rider                   new display name + recovery code
-//   POST /api/rider/recover           { code } -> display name
+//   GET  /api/name                    a free display name to offer
+//   POST /api/rider                   { name, secret } -> { name, code }   new rider; code is this device's posting key
+//   POST /api/rider/login             { name, secret } -> { name, code }   same rider on another device
+//   POST /api/rider/recover           { code } -> display name   (older generated recovery codes)
 //   POST /api/results                 post a finished test
 //   GET  /api/results?model=ID        approved results for one model
 //   GET  /api/results/ID              one result with its readings
@@ -50,7 +52,27 @@ const normCode = c => String(c || '').toUpperCase().replace(/[^0-9A-Z]/g, '')
 async function riderFromCode(env, code) {
   const n = normCode(code);
   if (n.length !== 16) return null;
-  return env.DB.prepare('SELECT id, name FROM riders WHERE key_hash = ?').bind(await sha256(n)).first();
+  const h = await sha256(n);
+  return env.DB.prepare(`SELECT id, name FROM riders WHERE key_hash = ?1
+    UNION SELECT r.id, r.name FROM rider_tokens t JOIN riders r ON r.id = t.rider_id WHERE t.key_hash = ?1 LIMIT 1`).bind(h).first();
+}
+
+// The rider's own secret code is stored only as a salted, slow PBKDF2 fingerprint.
+const PBKDF2_ROUNDS = 20000;
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+async function secretHash(secret, saltHex) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveBits']);
+  const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: PBKDF2_ROUNDS }, key, 256));
+}
+function sameText(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
+const RIDER_NAME_RE = new RegExp('^(' + ADJ.join('|') + ') (' + NOUN.join('|') + ') [1-9][0-9]{2,3}$');
+const randomName = () => ADJ[Math.random() * ADJ.length | 0] + ' ' + NOUN[Math.random() * NOUN.length | 0] + ' ' +
+  (100 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9900));
+function checkSecret(s) {
+  if (typeof s !== 'string' || s.length < 8) throw new Error('Your secret code needs at least 8 characters');
+  if (s.length > 128) throw new Error('Your secret code can be up to 128 characters');
+  return s;
 }
 
 function int(v, lo, hi) {
@@ -82,18 +104,44 @@ async function catalog(env) {
   return json({ brands: b.results, models: m.results, modes: modes.results, levels: LEVELS });
 }
 
-async function newRider(env) {
+async function suggestName(env) {
   for (let i = 0; i < 20; i++) {
-    const name = ADJ[Math.random() * ADJ.length | 0] + ' ' + NOUN[Math.random() * NOUN.length | 0] + ' ' +
-      (100 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9900));
-    const code = newCode();
-    try {
-      await env.DB.prepare('INSERT INTO riders (name, key_hash, created_at) VALUES (?, ?, ?)')
-        .bind(name, await sha256(normCode(code)), now()).run();
-      return json({ name, code });
-    } catch (e) { /* name taken: try another */ }
+    const name = randomName();
+    if (!await env.DB.prepare('SELECT 1 FROM riders WHERE name = ?').bind(name).first()) return json({ name });
   }
-  return bad('Could not create a name, please try again', 503);
+  return bad('Could not find a free name, please try again', 503);
+}
+
+async function newRider(env, request) {
+  const b = await readBody(request);
+  const name = String(b.name || '');
+  if (!RIDER_NAME_RE.test(name)) return bad('Please use a display name from the New name button');
+  let secret; try { secret = checkSecret(b.secret); } catch (e) { return bad(e.message); }
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const code = newCode();
+  try {
+    await env.DB.prepare('INSERT INTO riders (name, key_hash, created_at, secret_salt, secret_hash) VALUES (?, ?, ?, ?, ?)')
+      .bind(name, await sha256(normCode(code)), now(), salt, await secretHash(secret, salt)).run();
+  } catch (e) { return bad('That name was just taken. Tap New name for another.', 409); }
+  return json({ name, code });
+}
+
+// Sign in on another device: display name plus the rider's own secret code. Ten wrong tries an hour per name.
+async function login(env, request) {
+  const b = await readBody(request);
+  const name = String(b.name || '').trim().replace(/\s+/g, ' ');
+  const secret = String(b.secret || '');
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString();
+  const fails = await env.DB.prepare('SELECT COUNT(*) AS n FROM login_fails WHERE name = ? COLLATE NOCASE AND at > ?').bind(name, hourAgo).first();
+  if (fails.n >= 10) return bad('Too many tries for this name. Please wait an hour.', 429);
+  const r = await env.DB.prepare('SELECT id, name, secret_salt, secret_hash FROM riders WHERE name = ? COLLATE NOCASE').bind(name).first();
+  if (!r || !r.secret_hash || !sameText(await secretHash(secret, r.secret_salt), r.secret_hash)) {
+    await env.DB.prepare('INSERT INTO login_fails (name, at) VALUES (?, ?)').bind(name, now()).run();
+    return bad('That name and secret code do not match', 403);
+  }
+  const code = newCode();
+  await env.DB.prepare('INSERT INTO rider_tokens (rider_id, key_hash, created_at) VALUES (?, ?, ?)').bind(r.id, await sha256(normCode(code)), now()).run();
+  return json({ name: r.name, code });
 }
 
 async function recover(env, request) {
@@ -288,7 +336,9 @@ export async function onRequest({ request, env, params }) {
   const [a, b] = route;
   try {
     if (a === 'catalog' && request.method === 'GET') return await catalog(env);
-    if (a === 'rider' && !b && request.method === 'POST') return await newRider(env);
+    if (a === 'name' && request.method === 'GET') return await suggestName(env);
+    if (a === 'rider' && !b && request.method === 'POST') return await newRider(env, request);
+    if (a === 'rider' && b === 'login' && request.method === 'POST') return await login(env, request);
     if (a === 'rider' && b === 'recover' && request.method === 'POST') return await recover(env, request);
     if (a === 'results' && !b && request.method === 'POST') return await postResult(env, request);
     if (a === 'results' && !b && request.method === 'GET') return await listResults(env, url);
