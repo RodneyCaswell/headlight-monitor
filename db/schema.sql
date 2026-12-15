@@ -32,9 +32,26 @@ CREATE TABLE IF NOT EXISTS model_modes (
 CREATE TABLE IF NOT EXISTS riders (
   id          INTEGER PRIMARY KEY,
   name        TEXT NOT NULL UNIQUE,
+  key_hash    TEXT NOT NULL UNIQUE,      -- posting key of the device that signed up
+  created_at  TEXT NOT NULL,
+  secret_salt TEXT,                      -- the rider's own secret code, kept only as a
+  secret_hash TEXT                       -- salted PBKDF2 fingerprint
+);
+
+-- Posting keys for other devices a rider signs in on
+CREATE TABLE IF NOT EXISTS rider_tokens (
+  id          INTEGER PRIMARY KEY,
+  rider_id    INTEGER NOT NULL REFERENCES riders(id) ON DELETE CASCADE,
   key_hash    TEXT NOT NULL UNIQUE,
   created_at  TEXT NOT NULL
 );
+
+-- Wrong sign-in tries, to slow down guessing
+CREATE TABLE IF NOT EXISTS login_fails (
+  name TEXT NOT NULL,
+  at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS login_fails_name ON login_fails (name, at);
 
 CREATE TABLE IF NOT EXISTS results (
   id             INTEGER PRIMARY KEY,
