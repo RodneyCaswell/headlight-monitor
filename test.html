@@ -11,186 +11,238 @@
 @font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(barlow-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(barlow-condensed-latin-800-normal.woff2) format("woff2")}
-:root{color-scheme:dark;--bg:#0c0e13;--band:#141821;--card:#161b25;--line:#2a3040;--ink:#eef0f4;--mut:#c9cdd6;--dim:#9aa1ae;--on:#ffe27a;--off:#ff5c8a}
+:root{color-scheme:dark;--bg:#0c0e13;--band:#141821;--card:#161b25;--line:#2a3040;--ink:#eef0f4;--mut:#c9cdd6;--dim:#9aa1ae;--on:#ffe27a;--off:#ff5c8a;--ok:#5ee08a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--on)}a:hover{color:#fff}
 h1,h2,h3{margin:0;line-height:1.05}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 .bar{border-bottom:1px solid var(--line)}
-.bar .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding-block:20px;font-size:15px}
+.bar .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding-block:18px;font-size:15px}
 .bar a.home{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
 .bar nav{display:flex;gap:22px}
-h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(44px,7vw,64px);text-transform:uppercase}
-h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;text-transform:uppercase}
-.app{display:grid;gap:20px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:24px}
-@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
-#wrap{position:relative;border-radius:6px;overflow:hidden;background:#000;aspect-ratio:4/3;cursor:crosshair}
+h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(40px,6vw,56px);text-transform:uppercase}
+.cond{font-family:"Barlow Condensed",sans-serif;font-weight:700}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin:28px 0 18px}
+.layout{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.layout{grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);align-items:start}.left{position:sticky;top:12px}}
+.left{display:grid;gap:14px;align-content:start}
+#camslot{aspect-ratio:4/3;position:relative}
+#wrap{position:absolute;inset:0;border-radius:8px;overflow:hidden;background:#000;cursor:crosshair}
+#wrap.mini{position:fixed;inset:auto;top:10px;right:10px;width:168px;height:126px;z-index:20;border:1px solid #3a4250;box-shadow:0 8px 24px rgba(0,0,0,.6);cursor:pointer}
 video{width:100%;height:100%;object-fit:cover;display:block}
 #roi{position:absolute;border:3px solid var(--on);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #0008}
-#hint{position:absolute;inset:auto 0 0 0;padding:10px 12px;font-size:14px;background:rgba(0,0,0,.65)}
-.head{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
-.camctl{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
-.camctl .field{min-width:150px}
+#hint{position:absolute;inset:auto 0 0 0;padding:8px 12px;font-size:14px;background:rgba(0,0,0,.65)}
+#badge{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(8,9,12,.75);font-size:13px}
+#badge i,.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none;display:inline-block}
+#wrap.mini #hint{display:none}
+#wrap.mini #badge{left:6px;top:auto;bottom:6px;font-size:12px;padding:2px 8px}
 #setup{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-#tips{position:absolute;left:10px;top:10px;max-width:min(42%,300px);padding:10px 14px 12px;font-size:13px;line-height:1.4;background:rgba(8,9,12,.82);border-radius:6px;display:none}
+#tips{position:absolute;left:10px;top:10px;max-width:min(44%,300px);padding:10px 14px 12px;font-size:13px;line-height:1.4;background:rgba(8,9,12,.82);border-radius:6px;display:none}
 #tips b{display:block;font-size:15px;color:var(--on)}
 #tips ul{margin:4px 0 0;padding-left:18px}
 #play{position:absolute;left:50%;top:61.8%;transform:translate(-50%,-50%);width:max(8.6%,44px);aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:4px solid var(--on);background:rgba(12,14,19,.35);box-shadow:0 0 0 2px #0008;display:none;cursor:pointer}
 #play svg{width:52%;height:52%;fill:var(--on);margin-left:6%}
-#play:hover{background:rgba(12,14,19,.6)}
 #wrap.off{cursor:pointer}
-#wrap.off #setup,#wrap.off #tips,#wrap.off #play{display:block}
+#wrap.off #setup,#wrap.off #tips{display:block}
 #wrap.off #play{display:grid;place-items:center}
-#wrap.off #roi,#wrap.off #hint,#wrap.off video{display:none}
-@media(max-width:600px){#tips{position:static;max-width:none;border-radius:0 0 6px 6px}#wrap.off{overflow:visible;aspect-ratio:auto}#wrap.off #setup{position:static;display:block;aspect-ratio:4/3;height:auto}#wrap.off #play{top:calc((100vw - 48px)*.75*.618)}}
-button,select,input,textarea{font:inherit;font-size:16px;border-radius:4px;border:1px solid var(--line);color:var(--ink);background:#1f2532}
+#wrap.off #roi,#wrap.off #hint,#wrap.off video,#wrap.off #badge{display:none}
+@media(max-width:600px){#camslot.off{aspect-ratio:auto}#camslot.off #wrap{position:relative;overflow:visible}#wrap.off #tips{position:static;max-width:none;border-radius:0 0 8px 8px}#wrap.off #setup{position:static;display:block;aspect-ratio:4/3;height:auto;border-radius:8px 8px 0 0}#wrap.off #play{top:calc((100vw - 48px)*.75*.618)}}
+button,select,input,textarea{font:inherit;font-size:16px;border-radius:6px;border:1px solid var(--line);color:var(--ink);background:#1f2532}
 button,select,input{min-height:44px;padding:0 14px}
-textarea{padding:10px 12px;width:100%;min-height:80px;resize:vertical}
-input{width:100%}
+textarea{padding:10px 12px;width:100%;min-height:76px;resize:vertical}
+select,input{width:100%}
 button{cursor:pointer;font-weight:700}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--on);outline-offset:2px}
 button.go{background:var(--on);color:var(--bg);border-color:var(--on)}
-button.stop{background:var(--off);color:var(--bg);border-color:var(--off)}
+button.stop{background:transparent;color:var(--off);border:2px solid var(--off)}
+button.lnk{background:none;border:0;padding:0 2px;color:var(--on);font-weight:600;min-height:44px}
 button:disabled,select:disabled{opacity:.45;cursor:default}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.field,.fields label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
-.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.status{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:52px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#status{font-size:15px;color:var(--mut)}
+#status.out{color:var(--off);font-weight:700}
+.setline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;color:var(--dim)}
+.setline svg{width:16px;height:16px;fill:none;stroke:var(--dim);stroke-width:2;flex:none}
+.setline .lnk{margin-left:auto;min-height:32px}
+#setpanel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:12px}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
 .fields .wide{grid-column:1/-1}
-fieldset{border:1px solid var(--line);border-radius:6px;padding:14px 16px 16px;margin:14px 0 0;min-width:0}
-legend{padding:0 6px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;color:var(--on)}
-#status{font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:700;color:var(--on)}
-.big{font-family:"Barlow Condensed",sans-serif;font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:6px 0}
+label.f,.fields label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
 .mut{color:var(--dim);font-size:14px}
-#result{display:none;border:2px solid var(--off);background:#2a1420}
-#result b{font-size:20px}
-#chart{width:100%;height:160px;display:block;margin-top:8px}
-#log{max-height:320px;overflow:auto;font-size:14px;font-variant-numeric:tabular-nums;margin-top:8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;display:grid;gap:14px;align-content:start}
+.panel h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:26px}
+#core{display:grid;gap:12px}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;cursor:pointer;font-size:15px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(-45deg);margin-right:6px;flex:none;transition:transform .15s}
+details[open] summary::after{transform:rotate(45deg)}
+summary .mut{margin-left:4px}
+details>.in{padding:4px 0 16px;display:grid;gap:12px}
+#log{max-height:300px;overflow:auto;font-size:14px;font-variant-numeric:tabular-nums}
 #log div{display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
 #log img{width:48px;height:36px;border-radius:3px;object-fit:cover;flex:none}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}
+#donehead b{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:28px;color:var(--off);line-height:1.1}
+#donehead.ok b{color:var(--on)}
+#card{width:100%;height:auto;display:block;border-radius:8px;background:#fff}
+button.share{width:100%;min-height:60px;font-size:20px;border-radius:8px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px}
 .hide{display:none!important}
-#shareSec{margin-top:28px;border:2px solid var(--on);border-radius:8px;padding:20px;background:#12161f}
-.sgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);margin-top:14px}
-@media(max-width:860px){.sgrid{grid-template-columns:minmax(0,1fr)}}
-#card{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
-#rider b{color:var(--on);font-size:20px}
-#codebox{font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:.06em;color:var(--ink)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+@media(max-width:600px){dialog.sheet{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:16px 16px 0 0;max-height:92dvh}}
+dialog h3{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:30px;margin:2px 0 6px}
+.step{font-size:13px;color:var(--dim)}
+.dlg-body{display:grid;gap:12px;margin:12px 0 16px}
+.namebox{display:flex;gap:8px}
+.namebox output{flex:1;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:6px;background:#1f2532;border:1px solid var(--line);font-weight:700;color:var(--on);font-size:18px}
+.pw{position:relative}.pw input{padding-right:70px}.pw button{position:absolute;right:2px;top:0;min-height:44px}
+.explain{font-size:14px;line-height:1.5;color:var(--mut);margin:0}
+.dlg-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}
+.dlg-actions .go{min-width:140px}
+#p-msg{min-height:1.4em;margin:0}
 footer{padding:40px 0 32px;font-size:14px;color:var(--dim)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="bar"><div class="wrap"><a class="home" href="./">howlongwillmylightlast.com</a><nav><a href="results.html">Results</a><a href="./#needs">What you need</a><a href="privacy.html">Privacy</a></nav></div></div>
+<div class="bar"><div class="wrap"><a class="home" href="./">howlongwillmylightlast.com</a><nav><a href="results.html">Results</a><a href="privacy.html">Privacy</a></nav></div></div>
 
-<main class="wrap" style="padding-block:40px 24px">
+<main class="wrap">
  <div class="head">
   <h1>Run a test</h1>
-  <div class="camctl"><button id="camBtn" class="go">Turn on camera</button><label class="field">Camera<select id="cam"><option value="environment">Back camera</option><option value="user">Front camera</option></select></label></div>
+  <button id="camBtn" class="go">Turn on camera</button>
  </div>
 
- <div class="app">
-  <div>
-   <div id="wrap" class="off"><video id="v" playsinline muted autoplay></video>
-    <img id="setup" src="setup.jpg" srcset="setup-900.jpg 900w, setup.jpg 1600w" sizes="(max-width: 860px) 100vw, 640px" alt="An iPad on a stand on a workbench, its back camera facing a bike headlight on a small tripod. The iPad screen shows the light with the yellow target circle around it.">
-    <div id="tips"><b>Before you start</b><ul><li>Prop your device so its camera faces the light, and plug it in.</li><li>Turn off Auto-Lock, Screen Saver and Sleep.</li><li>Switch off the light's motion auto-off.</li><li>Tap the yellow circle to turn on the camera.</li></ul></div>
-    <button id="play" type="button" aria-label="Turn on the camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg></button>
-    <div id="roi"></div><div id="hint">Tap the light to aim the target circle.</div></div>
-   <div class="row">
-     <label class="field">Mode<select id="mode"><option value="runtime">Runtime test</option><option value="log">Brightness log</option></select></label>
-     <label class="field">Check every<select id="iv"><option value="10">10 seconds</option><option value="60">1 minute</option><option value="300">5 minutes</option><option value="900" selected>15 minutes</option></select></label>
-     <label class="field" id="thWrap">Counts as off below<select id="th"><option value="0.3" selected>30% of start</option><option value="0.5">50% of start</option><option value="0.7">70% of start</option></select></label>
+ <div class="layout">
+  <div class="left">
+   <div id="camslot" class="off">
+    <div id="wrap" class="off"><video id="v" playsinline muted autoplay></video>
+     <img id="setup" src="setup.jpg" srcset="setup-900.jpg 900w, setup.jpg 1600w" sizes="(max-width: 900px) 100vw, 680px" alt="An iPad on a stand on a workbench, its back camera facing a bike headlight on a small tripod. The iPad screen shows the light with the yellow target circle around it.">
+     <div id="tips"><b>Before you start</b><ul><li>Prop your device so its camera faces the light, and plug it in.</li><li>Turn off Auto-Lock, Screen Saver and Sleep.</li><li>Switch off the light's motion auto-off.</li><li>Tap the yellow circle to turn on the camera.</li></ul></div>
+     <button id="play" type="button" aria-label="Turn on the camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg></button>
+     <div id="roi"></div>
+     <div id="badge"><i id="bdot"></i><span id="btext">Live</span></div>
+     <div id="hint">Tap the light to aim the target circle.</div>
+    </div>
    </div>
-   <p id="mode-note" class="mut" style="margin:8px 0 0"></p>
-   <div class="row">
-     <button id="start" class="go" disabled>Start</button>
-     <button id="stop" class="stop" disabled>Stop</button>
-     <button id="reset">Clear log</button>
-   </div>
-   <p class="mut">Live brightness in target: <b id="live">–</b> · <span id="expo">Exposure: not started</span></p>
-  </div>
-  <div style="display:grid;gap:16px;align-content:start">
-   <div class="card" id="result"></div>
-   <div class="card">
-     <div id="status">Ready</div>
-     <div class="big" id="elapsed">0:00</div>
-     <div class="mut" id="meta">Hours:minutes since start</div>
-     <svg id="chart" aria-label="Brightness over time"></svg>
-   </div>
-  </div>
- </div>
 
- <section class="card" style="margin-top:20px" aria-labelledby="dh">
-  <h2 id="dh">Your test details</h2>
-  <p class="mut" style="margin:4px 0 0">Saved on this device as you type and included in your download.</p>
-  <fieldset><legend>This test</legend>
-   <div class="fields">
-    <label class="wide">Test name<input id="d-title" maxlength="80" placeholder="Garage test, Urban 1000 on Low" autocomplete="off"></label>
-   </div>
-  </fieldset>
-  <fieldset><legend>Your light</legend>
-   <div class="fields">
-    <label>Brand<select id="p-brand"><option value="">Choose a brand</option></select></label>
-    <label id="w-brand-o" class="hide">Brand name<input id="p-brand-o" maxlength="60" autocomplete="off"></label>
-    <label>Model<select id="p-model"><option value="">Choose a model</option></select></label>
-    <label id="w-model-o" class="hide">Model name<input id="p-model-o" maxlength="60" autocomplete="off"></label>
-   </div>
-  </fieldset>
-  <fieldset><legend>How it was set</legend>
-   <div class="fields">
-    <label>Setting by<select id="p-stype"><option value="level">Preset level</option><option value="percent">Percent</option><option value="lumens">Lumens</option></select></label>
-    <label id="w-level">Level<select id="p-level"><option>Eco</option><option>Low</option><option>Medium</option><option>High</option><option>Max</option><option>Boost</option></select></label>
-    <label id="w-num" class="hide"><span id="p-numlab">Percent</span><input id="p-num" inputmode="numeric" autocomplete="off"></label>
-    <label>Beam<select id="p-flash"><option value="0">Steady</option><option value="1">Flashing</option></select></label>
-    <label>Rated lumens<input id="p-rated" inputmode="numeric" placeholder="From the maker" autocomplete="off"></label>
-    <label>Your lumens estimate<input id="p-est" inputmode="numeric" placeholder="Optional" autocomplete="off"></label>
-   </div>
-  </fieldset>
-  <fieldset><legend>Conditions</legend>
-   <div class="fields">
-    <label>Temperature<select id="p-temp"><option value="">Not given</option><option value="<32">Below 32°F</option><option value="32-50">32 to 50°F</option><option value="50-70">50 to 70°F</option><option value="70-85">70 to 85°F</option><option value=">85">Above 85°F</option></select></label>
-    <label>Where<select id="p-place"><option value="">Not given</option><option value="indoors">Indoors</option><option value="outdoors">Outdoors</option></select></label>
-    <label>Battery age<select id="p-age"><option value="">Not given</option><option value="new">New</option><option value="<1y">Under 1 year</option><option value="1-2y">1 to 2 years</option><option value="2y+">Over 2 years</option></select></label>
-    <label>Price paid ($)<input id="p-price" inputmode="decimal" placeholder="Optional" autocomplete="off"></label>
-    <label class="wide">Notes, for your download only<textarea id="d-notes" maxlength="1000" placeholder="Charged overnight, motion auto-off switched off in the app"></textarea></label>
-   </div>
-  </fieldset>
- </section>
-
- <section class="card" style="margin-top:20px">
-  <h2>Your data</h2>
-  <div class="row" style="margin-top:6px"><button id="csv">Download data (CSV)</button><button id="copy">Copy</button><span class="mut" id="msg"></span></div>
-  <div id="log"></div>
- </section>
-
- <section id="shareSec" class="hide" aria-labelledby="sh">
-  <h2 id="sh">Share your result</h2>
-  <p class="mut" style="margin:4px 0 0">Your test is complete. Save the report card, share it with friends, or post it to the public rankings.</p>
-  <div class="sgrid">
-   <div>
+   <div id="done" class="left hide">
     <canvas id="card" width="1200" height="1080" aria-label="Your test report card"></canvas>
-    <div class="row"><button id="sh-share">Share image</button><button id="sh-save">Save image</button><button id="sh-text">Copy text</button><span class="mut" id="sh-msg"></span></div>
+    <button id="shareBtn" class="go share">Share my results</button>
+    <div class="links"><button class="lnk" id="sh-save">Save image</button><button class="lnk" id="csv2">Download data</button><button class="lnk" id="newTest">Start a new test</button></div>
+    <p class="mut" id="sh-msg" style="text-align:center;margin:0"></p>
    </div>
-   <div id="post">
-    <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:24px;color:var(--on)">Post to the rankings</h3>
-    <p class="mut" style="margin:6px 0 0">Posting sends your readings and the light, setting and conditions above. Your test name and notes stay on your device. <a href="privacy.html">Privacy</a></p>
-    <p class="mut hide" id="p-offline"></p>
-    <div id="p-form">
-     <p class="mut hide" id="p-review" style="margin:10px 0 0">New brands and models appear in the rankings after a quick review.</p>
-     <p id="rider" style="margin:14px 0 0">Choose a rider name to post under. This browser remembers it.<br><button id="p-getname" style="margin-top:8px">Get my rider name</button></p>
-     <div id="p-codewrap" class="hide"><p class="mut" style="margin:10px 0 4px">Your recovery code. Save it to use the same name on another device.</p><span id="codebox"></span> <button id="p-copycode">Copy</button></div>
-     <div class="row"><input id="p-recover" placeholder="Have a recovery code?" autocomplete="off" style="max-width:240px"><button id="p-userec">Use code</button></div>
-     <div class="row"><button id="p-post" class="go">Post my result</button></div>
-     <p class="mut" id="p-msg"></p>
+
+   <div id="run" class="left">
+    <div class="status">
+     <div><div class="big" id="elapsed">0:00</div><div id="status">Turn on the camera to begin</div></div>
+     <button id="start" class="go" disabled>Start test</button><button id="stop" class="stop hide">Stop test</button>
+    </div>
+    <div class="setline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span id="setsum"></span><button class="lnk" id="setBtn" aria-expanded="false" aria-controls="setpanel">Change</button></div>
+    <div id="setpanel" class="hide">
+     <div class="fields">
+      <label>Camera<select id="cam"><option value="environment">Back camera</option><option value="user">Front camera</option></select></label>
+      <label>Check every<select id="iv"><option value="10">10 seconds</option><option value="60">1 minute</option><option value="300">5 minutes</option><option value="900" selected>15 minutes</option></select></label>
+      <label id="thWrap">Counts as off below<select id="th"><option value="0.3" selected>30% of start</option><option value="0.5">50% of start</option><option value="0.7">70% of start</option></select></label>
+      <label>Mode<select id="mode"><option value="runtime">Runtime test</option><option value="log">Brightness log</option></select></label>
+     </div>
+     <p id="mode-note" class="mut" style="margin:0"></p>
+     <p class="mut" style="margin:0">Live brightness in target: <b id="live">–</b> · <span id="expo">Exposure: not started</span></p>
     </div>
    </div>
   </div>
- </section>
+
+  <aside class="panel" id="panel" aria-labelledby="yl">
+   <div id="donehead" class="hide"><b id="dtitle">The light went out</b><span class="mut" id="dsub"></span></div>
+   <div><h2 id="yl">Your light</h2><div class="mut">Fill in any time. Saved on this device.</div></div>
+   <div id="coreHome"><div id="core">
+    <label class="f">Brand<select id="p-brand"><option value="">Choose a brand</option></select></label>
+    <label class="f hide" id="w-brand-o">Brand name<input id="p-brand-o" maxlength="60" autocomplete="off"></label>
+    <label class="f">Model<select id="p-model"><option value="">Choose a model</option></select></label>
+    <label class="f hide" id="w-model-o">Model name<input id="p-model-o" maxlength="60" autocomplete="off"></label>
+    <div class="fields">
+     <label>Setting by<select id="p-stype"><option value="level">Preset level</option><option value="percent">Percent</option><option value="lumens">Lumens</option></select></label>
+     <label id="w-level">Setting<select id="p-level"><option>Eco</option><option selected>Low</option><option>Medium</option><option>High</option><option>Max</option><option>Boost</option></select></label>
+     <label id="w-num" class="hide"><span id="p-numlab">Percent</span><input id="p-num" inputmode="numeric" autocomplete="off"></label>
+     <label>Beam<select id="p-flash"><option value="0">Steady</option><option value="1">Flashing</option></select></label>
+     <label>Rated lumens<input id="p-rated" inputmode="numeric" placeholder="From the maker" autocomplete="off"></label>
+    </div>
+   </div></div>
+   <div>
+   <details id="more"><summary><span>More details <span class="mut">· price, battery, temperature, notes</span></span></summary>
+    <div class="in fields">
+     <label>Price paid ($)<input id="p-price" inputmode="decimal" placeholder="Optional" autocomplete="off"></label>
+     <label>Battery age<select id="p-age"><option value="">Not given</option><option value="new">New</option><option value="<1y">Under 1 year</option><option value="1-2y">1 to 2 years</option><option value="2y+">Over 2 years</option></select></label>
+     <label>Temperature<select id="p-temp"><option value="">Not given</option><option value="<32">Below 32°F</option><option value="32-50">32 to 50°F</option><option value="50-70">50 to 70°F</option><option value="70-85">70 to 85°F</option><option value=">85">Above 85°F</option></select></label>
+     <label>Where<select id="p-place"><option value="">Not given</option><option value="indoors">Indoors</option><option value="outdoors">Outdoors</option></select></label>
+     <label>Your lumens estimate<input id="p-est" inputmode="numeric" placeholder="Optional" autocomplete="off"></label>
+     <label>Test name<input id="d-title" maxlength="80" placeholder="Garage test" autocomplete="off"></label>
+     <label class="wide">Notes, for your download only<textarea id="d-notes" maxlength="1000" placeholder="Charged overnight, motion auto-off switched off"></textarea></label>
+    </div>
+   </details>
+   <details id="readings"><summary><span>Readings <span class="mut" id="rcount">· none yet</span></span></summary>
+    <div class="in">
+     <div style="display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center"><button class="lnk" id="csv">Download data</button><button class="lnk" id="copy">Copy</button><span class="mut" id="msg"></span></div>
+     <div id="log"></div>
+    </div>
+   </details>
+   </div>
+  </aside>
+ </div>
 </main>
 <footer class="wrap">howlongwillmylightlast.com · Free · <b style="color:var(--ink)">Cookie count: 0.</b> <a href="privacy.html">Privacy policy</a></footer>
 
+<dialog id="shareDlg" class="sheet" aria-labelledby="sdT">
+ <form method="dialog" id="s1">
+  <div class="step">Share my results · step 1 of 2</div>
+  <h3 id="sdT">Check your light</h3>
+  <p class="explain">Riders rank lights by these, so make sure they match your light.</p>
+  <div class="dlg-body" id="coreSlot"></div>
+  <p class="mut hide" id="p-review">New brands and models appear in the rankings after a quick review.</p>
+  <p class="mut" id="s1msg" role="alert" style="margin:0 0 8px"></p>
+  <div class="dlg-actions"><button class="lnk" value="cancel" formnovalidate>Cancel</button><button class="go" id="s1next" type="button">Next</button></div>
+ </form>
+ <form id="s2" class="hide" novalidate>
+  <div class="step">Share my results · step 2 of 2</div>
+  <h3 id="s2T">Your name and code</h3>
+  <div class="dlg-body">
+   <div id="known" class="hide">
+    <p style="margin:0">Posting as <b id="knownName" style="color:var(--on)"></b></p>
+    <p class="explain">This browser remembers your name. <button class="lnk" type="button" id="forget">Use a different name</button></p>
+   </div>
+   <div id="fresh" class="dlg-body" style="margin:0">
+    <label class="f" id="nameNew">Your display name
+     <span class="namebox"><output id="nm">…</output><button type="button" id="newName">New name</button></span>
+     <span class="explain">Everyone sees this name next to your result.</span></label>
+    <label class="f hide" id="nameOld">Your display name<input id="nmIn" autocomplete="username" placeholder="River Owl 7961"></label>
+    <label class="f">Your secret code
+     <span class="pw"><input id="secret" type="password" autocomplete="new-password" minlength="8" maxlength="128"><button type="button" class="lnk" id="showPw">Show</button></span>
+     <span class="explain" id="secretHelp">Make up a code you'll remember, at least 8 characters. Pick one you use nowhere else. We keep only a scrambled fingerprint of it, so nobody can look it up or reset it, us included. Save your display name and code somewhere safe: together they let you post again from any device.</span></label>
+    <button class="lnk" type="button" id="haveName" style="justify-self:start">Posted before? Use your display name and code</button>
+   </div>
+  </div>
+  <p class="mut" id="p-msg" role="alert"></p>
+  <div class="dlg-actions"><button class="lnk" type="button" id="s2back">Back</button><button class="go" id="p-post" type="submit">Post my result</button></div>
+ </form>
+ <div id="s3" class="hide">
+  <h3 id="s3T">Posted</h3>
+  <p class="explain" id="s3msg"></p>
+  <div class="dlg-actions" style="margin-top:16px"><a id="s3link" class="hide" href="results.html">See it in the rankings</a><button type="button" id="sh-share">Share image</button><button class="go" type="button" id="s3done">Done</button></div>
+ </div>
+ <p class="mut hide" id="p-offline"></p>
+</dialog>
+
+<dialog id="newDlg" aria-labelledby="ndT">
+ <h3 id="ndT">Start a new test?</h3>
+ <p class="explain">This clears the readings and your light details from this device.</p>
+ <div class="dlg-actions" style="margin-top:18px"><button class="lnk" type="button" id="ndCsv">Download data first</button><button type="button" id="ndCancel">Cancel</button><button class="go" type="button" id="ndGo">Start new test</button></div>
+</dialog>
+
 <script>
+
 {
 const $=id=>document.getElementById(id);
 const v=$('v'),roi=$('roi'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
@@ -206,7 +258,7 @@ const notes={runtime:'Runtime test: records the starting brightness and stops af
 
 function placeRoi(){const r=$('wrap').getBoundingClientRect(),d=Math.min(r.width,r.height)*.18;
   Object.assign(roi.style,{left:aim.x*100+'%',top:aim.y*100+'%',width:d+'px',height:d+'px'})}
-$('wrap').addEventListener('click',e=>{if(!stream){camOn();return}const r=e.currentTarget.getBoundingClientRect();
+$('wrap').addEventListener('click',e=>{if($('wrap').classList.contains('mini')){$('camslot').scrollIntoView({behavior:'smooth',block:'center'});return}if(!stream){camOn();return}const r=e.currentTarget.getBoundingClientRect();
   aim={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};placeRoi()});
 new ResizeObserver(placeRoi).observe($('wrap'));
 
@@ -232,14 +284,14 @@ async function camOn(){
     if(stream)stream.getTracks().forEach(t=>t.stop());
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:$('cam').value,width:{ideal:640},height:{ideal:480}},audio:false});
     v.srcObject=stream;await v.play();
-    $('wrap').classList.remove('off');
+    $('wrap').classList.remove('off');$('camslot').classList.remove('off');
     $('hint').textContent='Tap the light to aim the target circle.';
     $('camBtn').textContent='Restart camera';
     clearInterval(liveT);liveT=setInterval(()=>{const r=sample(false);if(r)$('live').textContent=r.val.toFixed(1)},1000);
     $('expo').textContent='Exposure: automatic';
     render();
     if(S.running){schedule();keepAwake()}
-  }catch(e){stream=null;$('wrap').classList.add('off');$('tips').innerHTML='<b>Camera access was blocked</b>Allow camera access for this site in your browser settings, then tap the yellow circle again.';$('status').textContent='Camera unavailable';$('hint').textContent='Camera access was blocked ('+e.name+'). Allow camera access for this site and try again.'}
+  }catch(e){stream=null;$('wrap').classList.add('off');$('camslot').classList.add('off');$('tips').innerHTML='<b>Camera access was blocked</b>Allow camera access for this site in your browser settings, then tap the yellow circle again.';$('status').textContent='Camera access was blocked';$('hint').textContent='Camera access was blocked ('+e.name+'). Allow camera access for this site and try again.'}
 }
 async function lockExposure(){
   try{const t=stream.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{};
@@ -281,16 +333,14 @@ function schedule(){clearInterval(timer);timer=setInterval(check,+$('iv').value*
 $('start').onclick=async()=>{
   await lockExposure();
   const r=await burst();if(!r)return;
-  if(S.rows.length)$('msg').textContent='A new run replaced the previous readings.';
   const mode=$('mode').value;
-  if(mode==='runtime'&&r.val<15){$('status').textContent='Target looks dark';$('meta').textContent='Tap the light in the preview so the circle sits on it, then press Start.';return}
+  if(mode==='runtime'&&r.val<15){$('status').textContent='The target looks dark. Tap the light so the circle sits on it, then press Start.';return}
   S=blank();S.mode=mode;S.iv=+$('iv').value;S.th=+$('th').value;S.start=Date.now();S.base=r.val;S.running=true;thumbs={};
   addRow(r);save();schedule();keepAwake();render();
 };
 function stopRun(){S.running=false;clearInterval(timer);try{wake&&wake.release()}catch(e){}}
 $('stop').onclick=()=>{stopRun();save();render()};
-$('reset').onclick=()=>{if(S.running)return;S=blank();thumbs={};save();render();$('msg').textContent=''};
-$('mode').onchange=()=>{$('mode-note').textContent=notes[$('mode').value];$('thWrap').style.display=$('mode').value==='runtime'?'':'none'};
+$('mode').onchange=()=>{$('mode-note').textContent=notes[$('mode').value];$('thWrap').style.display=$('mode').value==='runtime'?'':'none';setSum()};
 $('mode').onchange();
 
 $('csv').onclick=()=>{
@@ -301,39 +351,55 @@ $('csv').onclick=()=>{
   const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);$('msg').textContent='Saved '+name;
 };
+$('csv2').onclick=()=>{$('csv').click();$('sh-msg').textContent=$('msg').textContent};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(csvText());$('msg').textContent='Copied'}catch(e){$('msg').textContent='Copy not allowed here'}};
 
-function drawChart(){
-  const svg=$('chart'),W=svg.clientWidth||300,H=160,rows=S.rows;
-  if(rows.length<2){svg.innerHTML='<text x="8" y="84" fill="#9aa1ae" font-size="13">The chart fills in as readings arrive.</text>';return}
-  const t0=rows[0].t,t1=rows[rows.length-1].t||t0+1,span=Math.max(1,t1-t0),pad=6;
-  const X=t=>pad+(t-t0)/span*(W-2*pad),Y=b=>H-pad-b/100*(H-2*pad);
-  const pts=rows.map(e=>X(e.t).toFixed(1)+','+Y(e.b).toFixed(1)).join(' ');
-  let thr='';if(S.mode==='runtime'&&S.base){const y=Y(S.base*+$('th').value).toFixed(1);thr='<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#ff5c8a" stroke-dasharray="4 4"/>'}
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);
-  svg.innerHTML='<rect width="'+W+'" height="'+H+'" fill="#141821" rx="8"/>'+thr+'<polyline points="'+pts+'" fill="none" stroke="#ffe27a" stroke-width="2.5" stroke-linejoin="round"/>';
-}
-new ResizeObserver(drawChart).observe($('chart'));
+// ---- Settings summary ----
+function ivText(s){return s>=60?(s/60)+' min':s+' sec'}
+function setSum(){const iv=+$('iv').value,cam=$('cam').value==='user'?'front camera':'back camera';
+  $('setsum').textContent=$('mode').value==='runtime'?'Every '+ivText(iv)+' · off below '+Math.round(+$('th').value*100)+'% · '+cam:'Brightness log · every '+ivText(iv)+' · '+cam}
+['iv','th','cam'].forEach(id=>$(id).addEventListener('change',()=>{setSum();if(id==='cam'&&stream)camOn()}));
+$('setBtn').onclick=()=>{const open=$('setpanel').classList.toggle('hide')===false;$('setBtn').setAttribute('aria-expanded',open);$('setBtn').textContent=open?'Done':'Change'};
+
+// ---- Mini camera when the camera scrolls out of view (single-column layouts) ----
+const wide=matchMedia('(min-width: 900px)');
+let camVisible=true;
+new IntersectionObserver(es=>{camVisible=es[0].isIntersecting;miniSync()},{threshold:.25}).observe($('camslot'));
+function miniSync(){const on=!camVisible&&!!stream&&!wide.matches&&!$('camslot').classList.contains('hide');$('wrap').classList.toggle('mini',on);placeRoi()}
+wide.addEventListener('change',miniSync);
+
+function camOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}clearInterval(liveT);clearInterval(timer);
+  $('wrap').classList.add('off');$('camslot').classList.add('off');$('wrap').classList.remove('mini');$('camBtn').textContent='Turn on camera'}
 
 function render(){
-  const run=S.running;
-  $('start').disabled=run||!stream;$('stop').disabled=!run;$('reset').disabled=run;
-  $('iv').disabled=$('th').disabled=$('mode').disabled=run;
-  if(!S.start){$('status').textContent=stream?'Ready':'Turn on the camera to begin';$('status').style.color='';$('elapsed').textContent='0:00';$('meta').textContent='Hours:minutes since start';$('log').innerHTML='';$('result').style.display='none';drawChart();return}
-  const last=S.rows[S.rows.length-1],rt=S.mode==='runtime';
-  $('status').textContent=S.offAt?'The light went out':run?(rt?(last.on?'Light on, monitoring':'Light looks dim, confirming'):'Logging'):'Stopped';
-  $('status').style.color=S.offAt?'var(--off)':'var(--on)';
-  $('elapsed').textContent=hm((rt?(S.lastOn||S.start):last.t)-S.start);
-  $('meta').textContent=(rt?'Light on for, as of the last check':'Logging for')+' · started '+clock(S.start)+' · '+S.rows.length+' readings';
-  if(S.offAt){$('result').style.display='block';
-    $('result').innerHTML='<b>Runtime: between '+hm(S.lastOn-S.start)+' and '+hm(S.offAt-S.start)+'</b><div class="mut">Last seen on at '+clock(S.lastOn)+'. First seen off at '+clock(S.offAt)+'.</div>'}
-  else $('result').style.display='none';
+  const run=S.running,done=complete(),rt=S.mode==='runtime';
+  // Finished: camera off, report card in its place
+  if(done&&stream)camOff();
+  $('camslot').classList.toggle('hide',done);$('run').classList.toggle('hide',done);$('done').classList.toggle('hide',!done);
+  $('camBtn').classList.toggle('hide',done);$('donehead').classList.toggle('hide',!done);
+  $('start').classList.toggle('hide',run);$('stop').classList.toggle('hide',!run);
+  $('start').disabled=!stream;
+  $('iv').disabled=$('th').disabled=$('mode').disabled=run;$('setBtn').classList.toggle('hide',run);if(run)$('setpanel').classList.add('hide');
+  $('rcount').textContent=S.rows.length?'· '+S.rows.length+' so far':'· none yet';
+  const last=S.rows[S.rows.length-1];
+  $('bdot').style.background=!run?'var(--dim)':last&&!last.on?'var(--off)':'var(--ok)';
+  if(!S.start){$('elapsed').textContent='0:00';$('status').className='';
+    $('status').textContent=stream?'Ready. Aim the circle at the light, then press Start.':'Turn on the camera to begin';$('btext').textContent='Live';$('log').innerHTML='';return}
+  const el=hm((rt?(S.lastOn||S.start):last.t)-S.start);
+  $('elapsed').textContent=el;$('btext').textContent=run?el+(rt?(last.on?' · on':' · dim'):''):'Live';
+  $('status').className='';
+  $('status').textContent=run?(rt?(last.on?'Light on':'Light looks dim, confirming'):'Logging')+' · last check '+clock(last.t)+(stream?'':' · turn on the camera to resume'):'Stopped';
+  if(done){
+    $('dtitle').textContent=rt?(S.offAt?'The light went out':'Test stopped'):'Log stopped';
+    $('donehead').classList.toggle('ok',!(rt&&S.offAt));
+    $('dsub').textContent=rt&&S.offAt?'It ran between '+hm2(S.lastOn-S.start)+' and '+hm2(S.offAt-S.start)+'. The camera is off.':'Test finished after '+hm2(last.t-S.start)+'. The camera is off.';
+    $('shareBtn').classList.toggle('hide',!rt);
+    drawCard();
+  }
   $('log').innerHTML=S.rows.slice().reverse().slice(0,400).map(e=>
     '<div><span class="dot" style="background:'+(e.on?'var(--on)':'var(--off)')+'"></span>'+
     (thumbs[e.t]?'<img src="'+thumbs[e.t]+'" alt="">':'')+
     '<span>'+clock(e.t)+'</span><span>+'+hm(e.t-S.start)+'</span><span class="mut">'+e.b+' ('+e.p+'%)</span></div>').join('');
-  drawChart();
-  showShare();
 }
 
 if(S.mode){$('mode').value=S.mode;$('mode').onchange()}
@@ -450,8 +516,107 @@ function shareText(){const sm=summary();if(!sm)return'';const n=lightName()||'My
 function cardBlob(){return new Promise(r=>$('card').toBlob(r,'image/png'))}
 function fileName(){const d=new Date(S.start||Date.now()),p=x=>String(x).padStart(2,'0');return 'light-test-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'.png'}
 async function saveImg(){drawCard();const b=await cardBlob();const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('sh-msg').textContent='Saved '+fileName()}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawCard);
+
+// ---- Finished screen ----
+function complete(){return !!(S.start&&!S.running&&S.rows.length>=2)}
 $('sh-save').onclick=saveImg;
-$('sh-text').onclick=async()=>{const t=shareText();try{await navigator.clipboard.writeText(t);$('sh-msg').textContent='Copied'}catch(e){$('sh-msg').textContent=t}};
+
+// ---- Start a new test: clears readings and light details ----
+const nd=$('newDlg');
+$('newTest').onclick=()=>nd.showModal();
+$('ndCancel').onclick=()=>nd.close();
+$('ndCsv').onclick=()=>$('csv').click();
+$('ndGo').onclick=()=>{
+  nd.close();stopRun();S=blank();thumbs={};save();
+  DF.forEach(id=>{const el=$(id);el.value=el.tagName==='SELECT'?(el.options[0]?el.options[0].value:''):'';});
+  $('p-level').value='Low';$('p-stype').value='level';$('p-flash').value='0';$('p-price').dataset.auto='';
+  saved={};try{localStorage.removeItem(DK)}catch(e){}
+  fillModels();syncSetting();$('more').open=false;$('readings').open=false;$('msg').textContent='';$('sh-msg').textContent='';
+  render();window.scrollTo({top:0,behavior:'smooth'});
+};
+
+// ---- Share my results: step 1 check the light, step 2 name and secret code ----
+const RK='lightlast-rider';let rider=null;
+try{rider=JSON.parse(localStorage.getItem(RK)||'null')}catch(e){}
+const dlg=$('shareDlg'),pm=t=>$('p-msg').textContent=t;
+async function api(path,body){const r=await fetch(API+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  let d={};try{d=await r.json()}catch(e){throw new Error('offline')}if(!r.ok)throw new Error(d.error||'Request failed');return d}
+function step(n){['s1','s2','s3'].forEach((id,i)=>$(id).classList.toggle('hide',i!==n-1))}
+// The light fields live in the panel; while the sheet is open they move into it, so there is one set of fields
+function coreIn(){$('coreSlot').append($('core'))}
+function coreOut(){$('coreHome').append($('core'))}
+dlg.addEventListener('close',()=>{coreOut();drawCard()});
+$('shareBtn').onclick=()=>{
+  if(offline){$('sh-msg').textContent='Posting to the rankings is not available on this copy of the site. Save image and Download data work as usual.';return}
+  coreIn();step(1);$('s1msg').textContent='';pm('');dlg.showModal();
+};
+function settingVal(){const t=$('p-stype').value;return t==='level'?$('p-level').value:$('p-num').value.trim()}
+$('s1next').onclick=()=>{
+  const bs=$('p-brand').value,ms=$('p-model').value;
+  if(!bs||!ms)return $('s1msg').textContent='Choose the brand and model.';
+  if(bs==='other'&&!$('p-brand-o').value.trim())return $('s1msg').textContent='Type the brand name.';
+  if(ms==='other'&&!$('p-model-o').value.trim())return $('s1msg').textContent='Type the model name.';
+  if(!settingVal())return $('s1msg').textContent='Enter the setting you tested.';
+  coreOut();step(2);riderView();
+};
+$('s2back').onclick=()=>{coreIn();step(1)};
+let mode2='new';
+async function suggest(){$('nm').textContent='…';try{$('nm').textContent=(await api('/name')).name}catch(e){$('nm').textContent='';pm('Could not get a name. Tap New name to try again.')}}
+function riderView(){
+  pm('');
+  if(rider){$('known').classList.remove('hide');$('fresh').classList.add('hide');$('knownName').textContent=rider.name;return}
+  $('known').classList.add('hide');$('fresh').classList.remove('hide');setMode(mode2);
+  if(mode2==='new'&&!$('nm').textContent.trim().replace('…',''))suggest();
+}
+function setMode(m){mode2=m;const old=m==='old';
+  $('nameNew').classList.toggle('hide',old);$('nameOld').classList.toggle('hide',!old);
+  $('secret').autocomplete=old?'current-password':'new-password';
+  $('secretHelp').textContent=old?'The secret code you made up when you first posted.':"Make up a code you'll remember, at least 8 characters. Pick one you use nowhere else. We keep only a scrambled fingerprint of it, so nobody can look it up or reset it, us included. Save your display name and code somewhere safe: together they let you post again from any device.";
+  $('haveName').textContent=old?'First time posting? Get a display name':'Posted before? Use your display name and code';
+  if(!old&&!$('nm').textContent.trim().replace('…',''))suggest()}
+$('haveName').onclick=()=>{setMode(mode2==='new'?'old':'new');pm('')};
+$('newName').onclick=suggest;
+$('showPw').onclick=()=>{const s=$('secret'),h=s.type==='password';s.type=h?'text':'password';$('showPw').textContent=h?'Hide':'Show'};
+$('forget').onclick=()=>{rider=null;try{localStorage.removeItem(RK)}catch(e){}riderView()};
+function saveRider(r){rider=r;try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}}
+function deviceType(){const u=navigator.userAgent;if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return'tablet';if(/Android(?!.*Mobile)/.test(u))return'tablet';if(/iPhone|Android|Mobile/.test(u))return'phone';return'computer'}
+$('s2').onsubmit=async ev=>{
+  ev.preventDefault();
+  if(!complete())return pm('Finish or stop the test first.');
+  if(S.mode!=='runtime')return pm('Rankings take runtime tests. Brightness logs stay on your device.');
+  $('p-post').disabled=true;
+  try{
+    if(!rider){
+      const secret=$('secret').value;
+      if(secret.length<8)throw new Error('Your secret code needs at least 8 characters.');
+      pm('Saving your name…');
+      if(mode2==='new'){const name=$('nm').textContent.trim();if(!name||name==='…')throw new Error('Tap New name to get a display name.');
+        saveRider(await api('/rider',{name,secret}))}
+      else{const name=$('nmIn').value.trim();if(!name)throw new Error('Enter your display name.');
+        saveRider(await api('/rider/login',{name,secret}))}
+      $('secret').value='';
+    }
+    pm('Posting…');
+    const bs=$('p-brand').value,ms=$('p-model').value,t=$('p-stype').value;
+    let rows=S.rows;if(rows.length>2000){const k=Math.ceil(rows.length/2000);rows=rows.filter((e,i)=>i%k===0||i===S.rows.length-1)}
+    const min=x=>Math.round((x-S.start)/6000)/10;
+    const body={code:rider.code,setting_type:t,setting_value:settingVal(),flashing:$('p-flash').value==='1',
+      rated_lumens:$('p-rated').value||null,est_lumens:$('p-est').value||null,temp_band:$('p-temp').value||null,place:$('p-place').value||null,
+      battery_age:$('p-age').value||null,price:$('p-price').value.replace(/^\$/,'')||null,device:deviceType(),
+      status:S.offAt?'out':'stopped',started_at:new Date(S.start).toISOString(),check_seconds:S.iv||+$('iv').value,
+      runtime_min:min(S.lastOn||S.start),runtime_max:S.offAt?min(S.offAt):null,readings:rows.map(e=>[min(e.t),e.b])};
+    if(bs==='other'){body.brand_other=$('p-brand-o').value;body.model_other=$('p-model-o').value}
+    else if(ms==='other'){body.brand_id=+bs;body.model_other=$('p-model-o').value}else body.model_id=+ms;
+    const r=await api('/results',body);
+    $('s3T').textContent=r.approved?'Posted':'Posted for review';
+    $('s3msg').textContent=r.approved?'Thanks, '+rider.name+'. Your result is in the rankings.':'Thanks, '+rider.name+'. Your result appears once your light is added to the list.';
+    $('s3link').classList.toggle('hide',!(r.approved&&body.model_id));if(body.model_id)$('s3link').href='results.html#model-'+body.model_id;
+    step(3);
+  }catch(e){pm(e.message==='offline'?'Posting is not available right now.':e.message)}
+  finally{$('p-post').disabled=false}
+};
+$('s3done').onclick=()=>dlg.close();
 $('sh-share').onclick=async()=>{
   drawCard();const b=await cardBlob(),f=new File([b],fileName(),{type:'image/png'}),t=shareText();
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t,title:'My light test'});return}
@@ -459,62 +624,13 @@ $('sh-share').onclick=async()=>{
   catch(e){if(e.name==='AbortError')return}
   saveImg();
 };
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawCard);
-
-// ---- Share section appears when a test is complete ----
-function complete(){return !!(S.start&&!S.running&&S.rows.length>=2)}
-function showShare(){const was=!$('shareSec').classList.contains('hide'),now=complete();
-  $('shareSec').classList.toggle('hide',!now);if(now){drawCard();if(!was&&S.offAt)$('shareSec').scrollIntoView({behavior:'smooth',block:'start'})}};
-
-// ---- Post to the rankings ----
-const RK='lightlast-rider';let rider=null;
-try{rider=JSON.parse(localStorage.getItem(RK)||'null')}catch(e){}
-const pm=t=>$('p-msg').textContent=t;
-function showRider(fresh){
-  if(!rider)return;
-  $('rider').replaceChildren();const t=document.createElement('span');t.append('You post as ');const b=document.createElement('b');b.textContent=rider.name;t.append(b);$('rider').append(t);
-  $('codebox').textContent=rider.code;$('p-codewrap').classList.remove('hide');
-}
-function saveRider(r){rider=r;try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}showRider(true)}
-async function api(path,body){const r=await fetch(API+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
-  let d={};try{d=await r.json()}catch(e){throw new Error('offline')}if(!r.ok)throw new Error(d.error||'Request failed');return d}
-$('p-getname').onclick=async()=>{try{saveRider(await api('/rider',{}));pm('')}catch(e){pm(e.message==='offline'?'Posting is not available right now.':e.message)}};
-$('p-userec').onclick=async()=>{const c=$('p-recover').value.trim();if(!c)return;try{const r=await api('/rider/recover',{code:c});saveRider({name:r.name,code:c.toUpperCase()});$('p-recover').value='';pm('Welcome back, '+r.name)}catch(e){pm(e.message)}};
-$('p-copycode').onclick=async()=>{try{await navigator.clipboard.writeText(rider.code);pm('Code copied')}catch(e){pm('Copy not allowed here')}};
-function deviceType(){const u=navigator.userAgent;if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return'tablet';if(/Android(?!.*Mobile)/.test(u))return'tablet';if(/iPhone|Android|Mobile/.test(u))return'phone';return'computer'}
-$('p-post').onclick=async()=>{
-  if(!complete())return pm('Finish or stop the test first.');
-  if(S.mode!=='runtime')return pm('Rankings take runtime tests. Brightness logs stay on your device.');
-  const bs=$('p-brand').value,ms=$('p-model').value;if(!bs||!ms)return pm('Choose your brand and model in Your test details.');
-  if(!rider)return pm('Get your rider name first.');
-  const t=$('p-stype').value,val=t==='level'?$('p-level').value:$('p-num').value.trim();if(!val)return pm('Enter the setting in Your test details.');
-  let rows=S.rows;if(rows.length>2000){const k=Math.ceil(rows.length/2000);rows=rows.filter((e,i)=>i%k===0||i===S.rows.length-1)}
-  const min=x=>Math.round((x-S.start)/6000)/10;
-  const body={code:rider.code,setting_type:t,setting_value:val,flashing:$('p-flash').value==='1',
-    rated_lumens:$('p-rated').value||null,est_lumens:$('p-est').value||null,temp_band:$('p-temp').value||null,place:$('p-place').value||null,
-    battery_age:$('p-age').value||null,price:$('p-price').value.replace(/^\$/,'')||null,device:deviceType(),
-    status:S.offAt?'out':'stopped',started_at:new Date(S.start).toISOString(),check_seconds:S.iv||+$('iv').value,
-    runtime_min:min(S.lastOn||S.start),runtime_max:S.offAt?min(S.offAt):null,readings:rows.map(e=>[min(e.t),e.b])};
-  if(bs==='other'){body.brand_other=$('p-brand-o').value;body.model_other=$('p-model-o').value}
-  else if(ms==='other'){body.brand_id=+bs;body.model_other=$('p-model-o').value}else body.model_id=+ms;
-  $('p-post').disabled=true;pm('Posting…');
-  try{const r=await api('/results',body);
-    pm(r.approved?'Posted. Thanks for adding to the rankings.':'Posted. It will appear once your light is added to the list.');
-    if(r.approved&&body.model_id){const a=document.createElement('a');a.href='results.html#model-'+body.model_id;a.textContent=' See it with other results';$('p-msg').append(a)}}
-  catch(e){pm(e.message==='offline'?'Posting is not available right now.':e.message)}
-  finally{$('p-post').disabled=false}
-};
 
 // ---- Start up ----
 restore(['d-title','p-stype','p-level','p-num','p-flash','p-rated','p-est','p-temp','p-place','p-age','p-price','d-notes','p-brand-o','p-model-o']);
-syncSetting();showRider(false);
+syncSetting();setSum();
 function afterCatalog(){fillBrands();restore(['p-brand']);fillModels();restore(['p-model']);syncOther();drawCard()}
-api('/catalog').then(c=>{CAT=c;afterCatalog()}).catch(()=>{
-  offline=true;afterCatalog();
-  $('p-form').classList.add('hide');const o=$('p-offline');o.classList.remove('hide');
-  o.textContent='Posting to the rankings is not available on this copy of the site. Your report card and download work as usual.'});
+api('/catalog').then(c=>{CAT=c;afterCatalog()}).catch(()=>{offline=true;afterCatalog()});
 render();
-if(S.running){$('status').textContent='A run is in progress';$('meta').textContent='Turn on the camera to resume checks.'}
 }
 </script>
 </body>
