@@ -36,6 +36,8 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 #badge{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(8,9,12,.75);font-size:13px}
 #badge i,.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none;display:inline-block}
 #wrap.mini #hint{display:none}
+#frozen{position:absolute;left:0;right:0;top:0;padding:10px 12px;background:rgba(160,20,60,.92);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+#wrap.mini #frozen{font-size:12px;padding:4px 6px}
 #wrap.mini #badge{left:6px;top:auto;bottom:6px;font-size:12px;padding:2px 8px}
 #setup{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
 #tips{position:absolute;left:10px;top:10px;max-width:min(44%,300px);padding:10px 14px 12px;font-size:13px;line-height:1.4;background:rgba(8,9,12,.82);border-radius:6px;display:none}
@@ -126,6 +128,7 @@ footer{padding:40px 0 32px;font-size:14px;color:var(--dim)}
      <div id="roi"></div>
      <div id="badge"><i id="bdot"></i><span id="btext">Live</span></div>
      <div id="hint">Tap the light to aim the target circle.</div>
+     <div id="frozen" class="hide" role="alert"></div>
     </div>
    </div>
 
@@ -258,12 +261,31 @@ const notes={runtime:'Runtime test: records the starting brightness and stops af
 
 function placeRoi(){const r=$('wrap').getBoundingClientRect(),d=Math.min(r.width,r.height)*.18;
   Object.assign(roi.style,{left:aim.x*100+'%',top:aim.y*100+'%',width:d+'px',height:d+'px'})}
-$('wrap').addEventListener('click',e=>{if($('wrap').classList.contains('mini')){$('camslot').scrollIntoView({behavior:'smooth',block:'center'});return}if(!stream){camOn();return}const r=e.currentTarget.getBoundingClientRect();
+$('wrap').addEventListener('click',e=>{if($('wrap').classList.contains('mini')){$('camslot').scrollIntoView({behavior:'smooth',block:'center'});return}if(!stream||frozen){camOn();return}const r=e.currentTarget.getBoundingClientRect();
   aim={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};placeRoi()});
 new ResizeObserver(placeRoi).observe($('wrap'));
 
+
+// ---- Camera watchdog: notices a frozen picture, skips readings, and restarts the camera ----
+let lastFrame=0,lastCT=-1,stallSince=0,lastRestart=0,frozen=false,rvfc=false;
+function watchFrames(){if(rvfc||!v.requestVideoFrameCallback)return;rvfc=true;const f=()=>{lastFrame=Date.now();v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
+function camLive(){
+  if(!stream)return false;const tr=stream.getVideoTracks()[0];
+  if(!tr||tr.readyState==='ended'||v.paused||v.readyState<2)return false;
+  if(!rvfc&&v.currentTime!==lastCT){lastCT=v.currentTime;lastFrame=Date.now()}
+  return Date.now()-lastFrame<5000}
+function showFrozen(on,needTap){const el=$('frozen');el.classList.toggle('hide',!on);
+  if(on)el.textContent=needTap?'The camera stopped. Tap here to restart it.':'The camera picture stopped at '+clock(stallSince)+'. Restarting it…';render()}
+setInterval(async()=>{
+  if(!stream)return;
+  if(camLive()){if(frozen){frozen=false;showFrozen(false)}return}
+  if(!frozen){frozen=true;stallSince=Date.now();showFrozen(true)}
+  if(v.paused){try{await v.play()}catch(e){}}
+  if(Date.now()-stallSince>6000&&Date.now()-lastRestart>15000&&document.visibilityState==='visible'){lastRestart=Date.now();camOn(true)}
+},2000);
+
 function sample(withThumb){
-  const vw=v.videoWidth,vh=v.videoHeight;if(!vw)return null;
+  const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!camLive())return null;
   const r=$('wrap').getBoundingClientRect(),sc=Math.max(r.width/vw,r.height/vh);
   const ox=(vw*sc-r.width)/2,oy=(vh*sc-r.height)/2;
   const px=(aim.x*r.width+ox)/sc,py=(aim.y*r.height+oy)/sc,rad=Math.min(r.width,r.height)*.09/sc;
@@ -279,11 +301,13 @@ function sample(withThumb){
   return{val,img};
 }
 
-async function camOn(){
+async function camOn(silent){
+  silent=silent===true;
   try{
     if(stream)stream.getTracks().forEach(t=>t.stop());
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:$('cam').value,width:{ideal:640},height:{ideal:480}},audio:false});
     v.srcObject=stream;await v.play();
+    lastFrame=Date.now();lastCT=-1;watchFrames();if(frozen){frozen=false;showFrozen(false)}
     $('wrap').classList.remove('off');$('camslot').classList.remove('off');
     $('hint').textContent='Tap the light to aim the target circle.';
     $('camBtn').textContent='Restart camera';
@@ -291,7 +315,7 @@ async function camOn(){
     $('expo').textContent='Exposure: automatic';
     render();
     if(S.running){schedule();keepAwake()}
-  }catch(e){stream=null;$('wrap').classList.add('off');$('camslot').classList.add('off');$('tips').innerHTML='<b>Camera access was blocked</b>Allow camera access for this site in your browser settings, then tap the yellow circle again.';$('status').textContent='Camera access was blocked';$('hint').textContent='Camera access was blocked ('+e.name+'). Allow camera access for this site and try again.'}
+  }catch(e){if(silent){showFrozen(true,true);return}stream=null;$('wrap').classList.add('off');$('camslot').classList.add('off');$('tips').innerHTML='<b>Camera access was blocked</b>Allow camera access for this site in your browser settings, then tap the yellow circle again.';$('status').textContent='Camera access was blocked';$('hint').textContent='Camera access was blocked ('+e.name+'). Allow camera access for this site and try again.'}
 }
 async function lockExposure(){
   try{const t=stream.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{};
@@ -305,7 +329,7 @@ async function lockExposure(){
 $('camBtn').onclick=camOn;
 
 async function keepAwake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.running)keepAwake()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(S.running)keepAwake();if(stream&&!camLive()){lastRestart=Date.now();camOn(true)}}});
 
 function addRow(r){
   const now=Date.now(),pct=S.base?r.val/S.base*100:100;
@@ -327,7 +351,7 @@ function burst(){return new Promise(done=>{
     if(performance.now()<end)requestAnimationFrame(step);
     else{if(best){const t=sample(true);best.img=t?t.img:null}done(best)}};
   requestAnimationFrame(step)})}
-async function check(){if(busy)return;busy=true;try{const r=await burst();if(r){addRow(r);save();render()}}finally{busy=false}}
+async function check(){if(busy)return;busy=true;try{const r=camLive()?await burst():null;if(r){addRow(r)}else{S.missed=(S.missed||0)+1}save();render()}finally{busy=false}}
 function schedule(){clearInterval(timer);timer=setInterval(check,+$('iv').value*1000)}
 
 $('start').onclick=async()=>{
@@ -389,6 +413,8 @@ function render(){
   $('elapsed').textContent=el;$('btext').textContent=run?el+(rt?(last.on?' · on':' · dim'):''):'Live';
   $('status').className='';
   $('status').textContent=run?(rt?(last.on?'Light on':'Light looks dim, confirming'):'Logging')+' · last check '+clock(last.t)+(stream?'':' · turn on the camera to resume'):'Stopped';
+  if(S.missed)$('status').textContent+=' · '+S.missed+(S.missed===1?' check':' checks')+' missed while the camera was stopped';
+  if(run&&frozen){$('status').className='out';$('status').textContent='Camera stopped · readings paused until it restarts'}
   if(done){
     $('dtitle').textContent=rt?(S.offAt?'The light went out':'Test stopped'):'Log stopped';
     $('donehead').classList.toggle('ok',!(rt&&S.offAt));
@@ -451,7 +477,7 @@ function csvText(){
   const meta=[['Test name',$('d-title').value.trim()],['Light',lightName()],['Setting',settingText()],['Rated lumens',$('p-rated').value],['Your lumens estimate',$('p-est').value],
     ['Temperature',TEMPS[$('p-temp').value]||''],['Where',$('p-place').value],['Battery age',AGES[$('p-age').value]||''],['Price paid',$('p-price').value?'$'+$('p-price').value.replace(/^\$/,''):''],
     ['Notes',$('d-notes').value.trim()],['Mode',S.mode==='runtime'?'Runtime test':'Brightness log'],['Checked every',iv>=60?iv/60+' min':iv+' sec'],
-    ['Counts as off below',S.mode==='runtime'?Math.round(+$('th').value*100)+'% of start':''],['Result',resultText()],['Source','howlongwillmylightlast.com']];
+    ['Checks missed while the camera was stopped',S.missed||0],['Counts as off below',S.mode==='runtime'?Math.round(+$('th').value*100)+'% of start':''],['Result',resultText()],['Source','howlongwillmylightlast.com']];
   const head='timestamp,elapsed_h_mm,brightness_0_100,percent_of_start'+(S.mode==='runtime'?',light_on':'');
   return meta.map(([k,v])=>q(k)+','+q(v)).join('\n')+'\n\n'+head+'\n'+S.rows.map(e=>{const d=new Date(e.t),pad=x=>String(x).padStart(2,'0');
     const ts=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());

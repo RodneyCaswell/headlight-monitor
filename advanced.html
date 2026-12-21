@@ -28,6 +28,8 @@ video{width:100%;height:100%;object-fit:contain;display:block}
 #hint{position:absolute;left:0;right:0;bottom:0;padding:9px 12px;background:rgba(0,0,0,.72);font-size:15px}
 #off{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mut)}
 #off[hidden]{display:none}
+#frozen{position:absolute;left:0;right:0;top:0;padding:10px 12px;background:rgba(160,20,60,.92);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+#frozen[hidden]{display:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 button,select,input{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:#1f2532;color:var(--ink)}
 button{font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:default}
@@ -60,7 +62,8 @@ th{color:var(--dim);font-weight:400}
   <div class="left">
    <div id="wrap"><video id="v" playsinline muted autoplay></video><svg id="ov" aria-hidden="true"></svg>
     <div id="off">Tap here or press Turn on camera.</div>
-    <div id="hint" role="status">Turn on the camera to begin.</div></div>
+    <div id="hint" role="status">Turn on the camera to begin.</div>
+    <div id="frozen" role="alert" hidden></div></div>
    <div class="row">
     <button id="camBtn" class="go">Turn on camera</button>
     <label class="f">Camera<select id="cam"><option value="environment">Back camera</option><option value="user">Front camera</option></select></label>
@@ -123,7 +126,7 @@ function hint(){let t;
 new ResizeObserver(draw).observe($('wrap'));
 $('size').oninput=()=>{S.size=+$('size').value;save();draw()};
 $('wrap').addEventListener('click',e=>{
-  if(!stream){camOn();return}
+  if(!stream||frozen){camOn();return}
   if(S.running){hint();return}
   const g=vidRect(),x=(e.clientX-g.r.left-g.x)/g.w,y=(e.clientY-g.r.top-g.y)/g.h;
   if(x<0||x>1||y<0||y>1)return;
@@ -138,24 +141,43 @@ $('wrap').addEventListener('click',e=>{
 $('resetC').onclick=()=>{if(S.running)return;S.C={steady:null,test:null};save();draw();ready()};
 
 // ---- camera ----
-async function camOn(){
+async function camOn(silent){
+  silent=silent===true;
   try{if(stream)stream.getTracks().forEach(t=>t.stop());
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:$('cam').value},width:{ideal:1280},height:{ideal:960}},audio:false});
-    v.srcObject=stream;await v.play();$('off').hidden=true;$('camBtn').textContent='Restart camera';
+    v.srcObject=stream;await v.play();lastFrame=Date.now();lastCT=-1;watchFrames();if(frozen){frozen=false;showFrozen(false)}$('off').hidden=true;$('camBtn').textContent='Restart camera';
     lockExposure();keepAwake();clearInterval(liveT);liveT=setInterval(liveTick,500);
     setTimeout(draw,300);ready();if(S.running)schedule();
-  }catch(e){$('hint').textContent='Camera access was blocked. Allow camera access for this site, then try again.'}
+  }catch(e){if(silent){showFrozen(true,true);return}$('hint').textContent='Camera access was blocked. Allow camera access for this site, then try again.'}
 }
 async function lockExposure(){const tr=stream.getVideoTracks()[0],c=tr.getCapabilities?tr.getCapabilities():{};
   if(c.exposureMode&&c.exposureMode.includes('manual')){try{await tr.applyConstraints({advanced:[{exposureMode:'manual'}]});$('expo').textContent='Exposure: locked.';return}catch(e){}}
   $('expo').textContent='Exposure: automatic (this browser cannot lock it), which is what this trial measures around.'}
 async function keepAwake(){try{if('wakeLock'in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&stream)keepAwake()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&stream){keepAwake();if(!camLive()){lastRestart=Date.now();camOn(true)}}});
+// ---- camera watchdog: notices a frozen picture, skips readings, and restarts the camera ----
+let lastFrame=0,lastCT=-1,stallSince=0,lastRestart=0,frozen=false,rvfc=false;
+function watchFrames(){if(rvfc||!v.requestVideoFrameCallback)return;rvfc=true;const f=()=>{lastFrame=Date.now();v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
+function camLive(){
+  if(!stream)return false;const tr=stream.getVideoTracks()[0];
+  if(!tr||tr.readyState==='ended'||v.paused||v.readyState<2)return false;
+  if(!rvfc&&v.currentTime!==lastCT){lastCT=v.currentTime;lastFrame=Date.now()}
+  return Date.now()-lastFrame<5000}
+function showFrozen(on,needTap){const el=$('frozen');el.hidden=!on;
+  if(on)el.textContent=needTap?'The camera stopped. Tap here to restart it.':'The camera picture stopped at '+clock(stallSince)+'. Restarting it…'}
+setInterval(async()=>{
+  if(!stream)return;
+  if(camLive()){if(frozen){frozen=false;showFrozen(false)}return}
+  if(!frozen){frozen=true;stallSince=Date.now();showFrozen(true)}
+  if(v.paused){try{await v.play()}catch(e){}}
+  if(Date.now()-stallSince>6000&&Date.now()-lastRestart>15000&&document.visibilityState==='visible'){lastRestart=Date.now();camOn(true)}
+},2000);
+
 $('camBtn').onclick=camOn;$('cam').onchange=()=>{if(stream)camOn()};
 
 // ---- sampling: mean brightness inside each circle, plus how much of it is maxed out ----
 function sample(){
-  if(!stream||!v.videoWidth||!S.C.steady||!S.C.test)return null;
+  if(!stream||!v.videoWidth||!S.C.steady||!S.C.test||!camLive())return null;
   const W=480,H=Math.round(480*v.videoHeight/v.videoWidth);cv.width=W;cv.height=H;cx.drawImage(v,0,0,W,H);
   const out={};
   for(const k of['steady','test']){const p=S.C[k],r=Math.max(2,radFrac()*Math.min(W,H)),x0=Math.round(p.x*W-r),y0=Math.round(p.y*H-r),n=Math.round(r*2);
@@ -181,7 +203,8 @@ function warn(s){let m='';
 async function check(){if(busy)return;busy=true;
   const got=[];const end=Date.now()+2000;
   while(Date.now()<end){const s=sample();if(s)got.push(s);await new Promise(r=>setTimeout(r,120))}
-  busy=false;if(!got.length||!S.running)return;
+  busy=false;if(!S.running)return;
+  if(!got.length){S.missed=(S.missed||0)+1;save();render();return}
   const avg=k=>got.reduce((a,s)=>a+s[k].b,0)/got.length,mx=got.reduce((a,s)=>Math.max(a,s.test.sat),0);
   const t=avg('test'),st=avg('steady');
   if(!S.base)S.base={t,s:st};
@@ -190,7 +213,7 @@ function schedule(){clearInterval(timer);timer=setInterval(check,S.iv*1000)}
 function ready(){$('start').disabled=!(stream&&S.C.steady&&S.C.test)||S.running;$('stop').disabled=!S.running;
   $('iv').disabled=S.running;$('resetC').disabled=S.running;hint()}
 $('start').onclick=async()=>{if(S.rows.length&&!confirm('Start over? This clears the current readings.'))return;
-  S.rows=[];S.base=null;S.start=Date.now();S.iv=+$('iv').value;S.running=true;save();ready();await check();schedule();render()};
+  S.rows=[];S.base=null;S.missed=0;S.start=Date.now();S.iv=+$('iv').value;S.running=true;save();ready();await check();schedule();render()};
 $('stop').onclick=()=>{S.running=false;clearInterval(timer);save();ready();render()};
 $('clear').onclick=()=>{if(S.running)return;S.rows=[];S.base=null;S.start=null;save();render();$('msg').textContent=''};
 
@@ -198,7 +221,7 @@ $('clear').onclick=()=>{if(S.running)return;S.rows=[];S.base=null;S.start=null;s
 const hm=ms=>{const m=Math.floor(ms/60000);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function render(){
-  $('numnote').textContent=S.running?'Live readings as % of the starting value.':'Live readings, 0 to 100. Once a test starts, they show as % of the starting value.';
+  $('numnote').textContent=(S.missed?S.missed+(S.missed===1?' check':' checks')+' missed while the camera was stopped. ':'')+(S.running?'Live readings as % of the starting value.':'Live readings, 0 to 100. Once a test starts, they show as % of the starting value.');
   $('log').innerHTML=S.rows.slice().reverse().map(r=>`<tr><td>${clock(r.at)}</td><td>${hm(r.at-S.start)}</td><td>${fmt(pct(r.t,S.base.t))}%</td><td>${fmt(pct(r.s,S.base.s))}%</td><td><b>${fmt(r.a)}%</b></td></tr>`).join('');
   const c=$('chart'),W=c.clientWidth||400,H=190,P=28;c.setAttribute('viewBox',`0 0 ${W} ${H}`);
   if(S.rows.length<2){c.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#9aa1ae" font-size="13" text-anchor="middle">The graph fills in as readings arrive.</text>`;return}
