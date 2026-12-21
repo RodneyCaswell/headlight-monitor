@@ -141,7 +141,7 @@ footer{padding:40px 0 32px;font-size:14px;color:var(--dim)}
 
    <div id="run" class="left">
     <div class="status">
-     <div><div class="big" id="elapsed">0:00</div><div id="status">Turn on the camera to begin</div></div>
+     <div><div class="big" id="elapsed">0:00:00</div><div id="status">Turn on the camera to begin</div><div class="mut" id="nextchk"></div></div>
      <button id="start" class="go" disabled>Start test</button><button id="stop" class="stop hide">Stop test</button>
     </div>
     <div class="setline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span id="setsum"></span><button class="lnk" id="setBtn" aria-expanded="false" aria-controls="setpanel">Change</button></div>
@@ -352,7 +352,14 @@ function burst(){return new Promise(done=>{
     else{if(best){const t=sample(true);best.img=t?t.img:null}done(best)}};
   requestAnimationFrame(step)})}
 async function check(){if(busy)return;busy=true;try{const r=camLive()?await burst():null;if(r){addRow(r)}else{S.missed=(S.missed||0)+1}save();render()}finally{busy=false}}
-function schedule(){clearInterval(timer);timer=setInterval(check,+$('iv').value*1000)}
+let nextAt=0;
+function schedule(){clearInterval(timer);const ms=+$('iv').value*1000;nextAt=Date.now()+ms;timer=setInterval(()=>{nextAt=Date.now()+ms;check()},ms)}
+// Running clock: ticks every second while a test runs
+const hms=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function tick(){if(!S.running||!S.start)return;const last=S.rows[S.rows.length-1],el=hms(Date.now()-S.start);
+  $('elapsed').textContent=el;$('btext').textContent=el+(S.mode==='runtime'&&last?(last.on?' · on':' · dim'):'');
+  const nx=$('nextchk');if(nx)nx.textContent=stream&&!frozen&&nextAt?'next check in '+(s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'))(Math.max(0,Math.ceil((nextAt-Date.now())/1000))):''}
+setInterval(tick,1000);
 
 $('start').onclick=async()=>{
   await lockExposure();
@@ -407,14 +414,15 @@ function render(){
   $('rcount').textContent=S.rows.length?'· '+S.rows.length+' so far':'· none yet';
   const last=S.rows[S.rows.length-1];
   $('bdot').style.background=!run?'var(--dim)':last&&!last.on?'var(--off)':'var(--ok)';
-  if(!S.start){$('elapsed').textContent='0:00';$('status').className='';
+  if(!S.start){$('elapsed').textContent='0:00:00';$('status').className='';
     $('status').textContent=stream?'Ready. Aim the circle at the light, then press Start.':'Turn on the camera to begin';$('btext').textContent='Live';$('log').innerHTML='';return}
-  const el=hm((rt?(S.lastOn||S.start):last.t)-S.start);
-  $('elapsed').textContent=el;$('btext').textContent=run?el+(rt?(last.on?' · on':' · dim'):''):'Live';
+  const el=hms((rt?(S.lastOn||S.start):last.t)-S.start);
+  if(!run){$('elapsed').textContent=el;$('btext').textContent='Live'}
   $('status').className='';
   $('status').textContent=run?(rt?(last.on?'Light on':'Light looks dim, confirming'):'Logging')+' · last check '+clock(last.t)+(stream?'':' · turn on the camera to resume'):'Stopped';
   if(S.missed)$('status').textContent+=' · '+S.missed+(S.missed===1?' check':' checks')+' missed while the camera was stopped';
   if(run&&frozen){$('status').className='out';$('status').textContent='Camera stopped · readings paused until it restarts'}
+  if(run)tick();
   if(done){
     $('dtitle').textContent=rt?(S.offAt?'The light went out':'Test stopped'):'Log stopped';
     $('donehead').classList.toggle('ok',!(rt&&S.offAt));
